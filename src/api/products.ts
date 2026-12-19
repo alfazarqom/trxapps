@@ -268,14 +268,13 @@ export function isValidStoredBagItem(raw: unknown): raw is {
   if (!raw || typeof raw !== 'object') return false;
   const r = raw as Record<string, unknown>;
   if (typeof r.product_id !== 'string' || typeof r.title !== 'string') return false;
-  if (typeof r.quantity !== 'number' || r.quantity <= 0) return false;
-  return toVariant(sanitizeFlatRow({
-    ...((r.variant && typeof r.variant === 'object') ? r.variant as Record<string, unknown> : {}),
-    item_group_id: r.product_id,
-    title: r.title,
-  }) ?? {
-    id: '', item_group_id: '', title: '', description: '', rich_text_description: '', brand: '',
-    product_type: '', google_product_category: '', availability: '', condition: '', size: '', color: '',
-    price: '', sale_price: '', link: '', image_link: '', additional_image_link: [], quantity_to_sell_on_facebook: 0,
-  }).id !== '';
+  if (typeof r.quantity !== 'number' || !Number.isFinite(r.quantity) || r.quantity <= 0) return false;
+  if (!r.variant || typeof r.variant !== 'object') return false;
+  const v = r.variant as Record<string, unknown>;
+  return typeof v.id === 'string' && v.id.length > 0 &&
+    typeof v.price === 'number' && Number.isFinite(v.price) &&
+    (v.sale_price === null || typeof v.sale_price === 'number') &&
+    typeof v.size === 'string' && typeof v.color === 'string' &&
+    typeof v.image_link === 'string' && Array.isArray(v.additional_image_link) &&
+    typeof v.quantity_to_sell_on_facebook === 'number';
 }
