@@ -83,7 +83,7 @@ export interface Product {
 /** Strict API Contract: Response wrapper */
 export interface ProductsApiResponse {
   success: boolean;
-  data: Product[];
+  data: FlatProductCatalogItem[];
 }
 
 export interface BagItem {
