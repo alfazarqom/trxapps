@@ -121,10 +121,11 @@ Deno.serve(async (req: Request) => {
     const supabase = getServiceSupabaseClient();
     let query = supabase
       .from('trxapps_products')
-      .select('id, link, brand, title, condition, description, availability, product_type, rich_text_description, google_product_category, created_at, updated_at, trxapps_product_variants(id, size, color, price, sale_price, image_link, additional_image_link, quantity_to_sell_on_facebook, created_at, updated_at, sort_order)')
+      .select(`id, link, brand, title, condition, description, availability, product_type, rich_text_description, google_product_category, created_at, updated_at, trxapps_product_variants${idParam ? '!inner' : ''}(id, size, color, price, sale_price, image_link, additional_image_link, quantity_to_sell_on_facebook, created_at, updated_at, sort_order)`)
       .eq('is_active', true);
 
     if (groupIdParam) query = query.eq('id', groupIdParam);
+    if (idParam) query = query.eq('trxapps_product_variants.id', idParam);
     if (productType && productType.toLowerCase() !== 'all') query = query.ilike('product_type', productType);
     if (search) {
       const escaped = search.replace(/[%_,()]/g, ' ').trim();
@@ -146,7 +147,7 @@ Deno.serve(async (req: Request) => {
         .slice()
         .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
         .map((variant) => mapVariant(product, variant)))
-      .filter((row) => !idParam || row.id === idParam);
+      
 
     return jsonResponse({ success: true, data: rows }, 200, corsHeaders);
   } catch (err) {
