@@ -1,5 +1,5 @@
 // Products Catalog API v2.0
-// One flat JSON record per product variant. Product metadata is repeated on each variant row.
+// One flat JSON record per row in public.trxapps_products.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { getPublicCorsHeaders } from '../_shared/public-cors.mjs';
 
@@ -20,34 +20,36 @@ function jsonResponse(body: unknown, status = 200, headers: Record<string, strin
   });
 }
 
-interface VariantRow {
+interface CatalogRow {
   id: string;
-  size: string;
-  color: string;
+  item_group_id: string;
+  title: string;
+  description: string | null;
+  rich_text_description: string | null;
+  brand: string | null;
+  product_type: string | null;
+  google_product_category: string | null;
+  availability: string | null;
+  condition: string | null;
+  size: string | null;
+  color: string | null;
   price: number | string;
   sale_price: number | string | null;
-  image_link: string;
+  sale_price_effective_date: string | null;
+  link: string | null;
+  image_link: string | null;
   additional_image_link: unknown;
   quantity_to_sell_on_facebook: number | string;
+  custom_label_0: string | null;
+  custom_label_1: string | null;
+  custom_label_2: string | null;
+  custom_label_3: string | null;
+  custom_label_4: string | null;
+  fb_product_category: string | null;
+  gtin: string | null;
+  mpn: string | null;
   created_at: string;
   updated_at: string;
-  sort_order: number;
-}
-
-interface ProductRow {
-  id: string;
-  link: string | null;
-  brand: string;
-  title: string;
-  condition: string;
-  description: string;
-  availability: string;
-  product_type: string;
-  rich_text_description: string | null;
-  google_product_category: string | null;
-  created_at: string;
-  updated_at: string;
-  trxapps_product_variants?: VariantRow[] | null;
 }
 
 function stringArray(value: unknown): string[] {
@@ -68,37 +70,37 @@ function normalizeAvailability(value: string): string {
   return normalized || 'in stock';
 }
 
-function mapVariant(product: ProductRow, variant: VariantRow) {
+function mapCatalogRow(row: CatalogRow) {
   return {
-    id: variant.id,
-    item_group_id: product.id,
-    title: product.title,
-    description: product.description ?? '',
-    rich_text_description: product.rich_text_description ?? '',
-    brand: product.brand ?? '',
-    product_type: product.product_type ?? '',
-    google_product_category: product.google_product_category ?? '',
-    availability: normalizeAvailability(product.availability ?? ''),
-    condition: product.condition ?? 'new',
-    size: variant.size ?? '',
-    color: variant.color ?? '',
-    price: money(variant.price),
-    sale_price: money(variant.sale_price),
-    sale_price_effective_date: '',
-    link: product.link ?? '',
-    image_link: variant.image_link ?? '',
-    additional_image_link: stringArray(variant.additional_image_link),
-    quantity_to_sell_on_facebook: Math.max(0, Math.floor(Number(variant.quantity_to_sell_on_facebook ?? 0))),
-    custom_label_0: '',
-    custom_label_1: '',
-    custom_label_2: '',
-    created_at: variant.created_at,
-    updated_at: variant.updated_at,
-    fb_product_category: '',
-    gtin: '',
-    mpn: '',
-    custom_label_3: '',
-    custom_label_4: '',
+    id: row.id,
+    item_group_id: row.item_group_id,
+    title: row.title,
+    description: row.description ?? '',
+    rich_text_description: row.rich_text_description ?? '',
+    brand: row.brand ?? '',
+    product_type: row.product_type ?? '',
+    google_product_category: row.google_product_category ?? '',
+    availability: normalizeAvailability(row.availability ?? ''),
+    condition: row.condition ?? 'new',
+    size: row.size ?? '',
+    color: row.color ?? '',
+    price: money(row.price),
+    sale_price: money(row.sale_price),
+    sale_price_effective_date: row.sale_price_effective_date ?? '',
+    link: row.link ?? '',
+    image_link: row.image_link ?? '',
+    additional_image_link: stringArray(row.additional_image_link),
+    quantity_to_sell_on_facebook: Math.max(0, Math.floor(Number(row.quantity_to_sell_on_facebook ?? 0))),
+    custom_label_0: row.custom_label_0 ?? '',
+    custom_label_1: row.custom_label_1 ?? '',
+    custom_label_2: row.custom_label_2 ?? '',
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+    fb_product_category: row.fb_product_category ?? '',
+    gtin: row.gtin ?? '',
+    mpn: row.mpn ?? '',
+    custom_label_3: row.custom_label_3 ?? '',
+    custom_label_4: row.custom_label_4 ?? '',
   };
 }
 
@@ -121,19 +123,20 @@ Deno.serve(async (req: Request) => {
     const supabase = getServiceSupabaseClient();
     let query = supabase
       .from('trxapps_products')
-      .select(`id, link, brand, title, condition, description, availability, product_type, rich_text_description, google_product_category, created_at, updated_at, trxapps_product_variants${idParam ? '!inner' : ''}(id, size, color, price, sale_price, image_link, additional_image_link, quantity_to_sell_on_facebook, created_at, updated_at, sort_order)`)
+      .select('id, item_group_id, title, description, rich_text_description, brand, product_type, google_product_category, availability, condition, size, color, price, sale_price, sale_price_effective_date, link, image_link, additional_image_link, quantity_to_sell_on_facebook, custom_label_0, custom_label_1, custom_label_2, custom_label_3, custom_label_4, fb_product_category, gtin, mpn, created_at, updated_at')
       .eq('is_active', true);
 
-    if (groupIdParam) query = query.eq('id', groupIdParam);
-    if (idParam) query = query.eq('trxapps_product_variants.id', idParam);
+    if (idParam) query = query.eq('id', idParam);
+    if (groupIdParam) query = query.eq('item_group_id', groupIdParam);
     if (productType && productType.toLowerCase() !== 'all') query = query.ilike('product_type', productType);
     if (search) {
       const escaped = search.replace(/[%_,()]/g, ' ').trim();
-      if (escaped) query = query.or(`title.ilike.%${escaped}%,description.ilike.%${escaped}%`);
+      if (escaped) query = query.or(\`title.ilike.%\${escaped}%,description.ilike.%\${escaped}%\`);
     }
 
     const { data, error } = await query
-      .order('sort_order', { ascending: true })
+      .order('product_sort_order', { ascending: true })
+      .order('variant_sort_order', { ascending: true })
       .order('created_at', { ascending: true })
       .range(offset, offset + limit - 1);
 
@@ -142,13 +145,7 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ success: false, error: 'Unable to load products' }, 500, corsHeaders);
     }
 
-    const rows = ((data ?? []) as unknown as ProductRow[])
-      .flatMap((product) => (product.trxapps_product_variants ?? [])
-        .slice()
-        .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
-        .map((variant) => mapVariant(product, variant)))
-      
-
+    const rows = ((data ?? []) as unknown as CatalogRow[]).map(mapCatalogRow);
     return jsonResponse({ success: true, data: rows }, 200, corsHeaders);
   } catch (err) {
     console.error('trxapps-products error:', err);

@@ -494,7 +494,7 @@ function getEffectiveCatalogPrice(variant: CatalogVariant): number {
 }
 
 async function fetchAuthoritativeCatalog(): Promise<Map<string, CatalogProduct>> {
-  const url = getTrustedCatalogUrl();
+  const baseUrl = getTrustedCatalogUrl();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 7000);
 
@@ -507,57 +507,65 @@ async function fetchAuthoritativeCatalog(): Promise<Map<string, CatalogProduct>>
       throw new Error('Missing default SUPABASE_PUBLISHABLE_KEYS entry');
     }
 
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-        apikey: publishableKey,
-      },
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      throw new Error(`Catalog lookup failed (${response.status})`);
-    }
-
-    const payload = (await response.json()) as {
-      success?: boolean;
-      data?: Array<Record<string, unknown>>;
-    };
-
-    if (!payload?.success || !Array.isArray(payload.data)) {
-      throw new Error('Unexpected catalog payload');
-    }
-
     const map = new Map<string, CatalogProduct>();
-    for (const raw of payload.data) {
-      if (typeof raw?.id !== 'string' || typeof raw?.title !== 'string') continue;
-      const variantsRaw = Array.isArray(raw.variants) ? raw.variants : [];
-      const variants: CatalogVariant[] = [];
+    let offset = 0;
 
-      for (const v of variantsRaw) {
-        if (!v || typeof v !== 'object') continue;
-        const vr = v as Record<string, unknown>;
-        if (typeof vr.id !== 'string') continue;
-        variants.push({
-          id: vr.id,
-          size: typeof vr.size === 'string' ? vr.size : '',
-          color: typeof vr.color === 'string' ? vr.color : '',
-          price: Number(vr.price ?? 0),
+    while (true) {
+      const pageUrl = new URL(baseUrl);
+      pageUrl.searchParams.set('limit', '100');
+      pageUrl.searchParams.set('offset', String(offset));
+
+      const response = await fetch(pageUrl.toString(), {
+        method: 'GET',
+        headers: { Accept: 'application/json', apikey: publishableKey },
+        signal: controller.signal,
+      });
+
+      if (!response.ok) throw new Error(\`Catalog lookup failed (\${response.status})\`);
+
+      const payload = (await response.json()) as {
+        success?: boolean;
+        data?: Array<Record<string, unknown>>;
+      };
+      if (!payload?.success || !Array.isArray(payload.data)) {
+        throw new Error('Unexpected catalog payload');
+      }
+
+      for (const raw of payload.data) {
+        const productId = typeof raw.item_group_id === 'string' ? raw.item_group_id : '';
+        const variantId = typeof raw.id === 'string' ? raw.id : '';
+        const title = typeof raw.title === 'string' ? raw.title : '';
+        if (!productId || !variantId || !title) continue;
+
+        let product = map.get(productId);
+        if (!product) {
+          product = {
+            id: productId,
+            title,
+            availability: typeof raw.availability === 'string' ? raw.availability : 'in stock',
+            variants: [],
+          };
+          map.set(productId, product);
+        }
+
+        product.variants.push({
+          id: variantId,
+          size: typeof raw.size === 'string' ? raw.size : '',
+          color: typeof raw.color === 'string' ? raw.color : '',
+          price: Number(raw.price ?? 0),
           sale_price:
-            vr.sale_price === null || vr.sale_price === undefined || vr.sale_price === ''
+            raw.sale_price === null || raw.sale_price === undefined || raw.sale_price === ''
               ? null
-              : Number(vr.sale_price),
-          quantity_to_sell_on_facebook: Math.max(0, Math.floor(Number(vr.quantity_to_sell_on_facebook ?? 0))),
+              : Number(raw.sale_price),
+          quantity_to_sell_on_facebook: Math.max(
+            0,
+            Math.floor(Number(raw.quantity_to_sell_on_facebook ?? 0))
+          ),
         });
       }
 
-      map.set(raw.id, {
-        id: raw.id,
-        title: raw.title,
-        availability: typeof raw.availability === 'string' ? raw.availability : 'in stock',
-        variants,
-      });
+      if (payload.data.length < 100) break;
+      offset += payload.data.length;
     }
 
     return map;

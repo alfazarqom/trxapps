@@ -1,12 +1,27 @@
 # Products Catalog API Specification v2.0
 
+## Database model
+
+The catalog is stored in one physical table: `public.trxapps_products`.
+Each row represents one sellable variant. The previous `trxapps_product_variants` table is removed by migration 009.
+
+- `id`: unique variant ID.
+- `item_group_id`: shared parent/product grouping ID; multiple rows can share it.
+- Product metadata is repeated on each variant row.
+- Variant attributes (size, color, price, sale price, images, stock) are stored on that same row.
+- `is_active`, `product_sort_order`, and `variant_sort_order` are internal catalog controls.
+
 ## Endpoint
+
 - Method: GET
 - Path: `/functions/v1/trxapps-products`
-- Authentication: public read endpoint; backend queries use Supabase secret key. Browser sends the publishable key in `apikey` only.
+- Authentication: public read endpoint; Edge Function uses Supabase secret key. Browser sends the publishable key in `apikey` only.
 - CORS: public non-credentialed CORS; OPTIONS supported.
 
 ## Response
+
+The endpoint returns one flat JSON record per variant:
+
 ```json
 {
   "success": true,
@@ -17,8 +32,8 @@
       "title": "Product title",
       "description": "Product description",
       "rich_text_description": "",
-      "brand": "brand",
-      "product_type": "category",
+      "brand": "apple",
+      "product_type": "iphone",
       "google_product_category": "",
       "availability": "in stock",
       "condition": "new",
@@ -46,25 +61,15 @@
 }
 ```
 
-## Field mapping
-- One response item represents exactly one row in `trxapps_product_variants`.
-- `id` = variant primary key.
-- `item_group_id` = parent `trxapps_products.id`; this groups variants of one product.
-- Product-level fields are repeated for each variant.
-- Variant-level fields (`size`, `color`, prices, images, stock) come from the variant row.
-- Prices are decimal strings with two fractional digits; absent sale price is an empty string.
-- `additional_image_link` is always a string array.
-- Availability is normalized to human-readable `in stock` / `out of stock` where applicable.
-- Fields not currently stored in the two source tables (`sale_price_effective_date`, Facebook category, GTIN, MPN, custom labels) are returned as empty strings. No values are fabricated.
-- `created_at` and `updated_at` represent the variant row timestamps.
-
 ## Query parameters
-- `id`: filter by variant ID.
-- `item_group_id`: filter by parent product ID.
-- `product_type`: exact case-insensitive category filter; `all` disables this filter.
-- `search`: searches product title and description.
-- `limit`: parent product rows per page, clamped to 1–100 (default 100).
-- `offset`: parent product offset (default 0).
 
-## Compatibility
-The API wire response is flat (v2.0). The frontend adapter groups records by `item_group_id` into the existing internal `Product` + `Variant[]` model so cart, product detail, and checkout consumers remain compatible. Database tables and order price/stock validation are unchanged.
+- `id`: filter by variant ID.
+- `item_group_id`: filter by product group ID.
+- `product_type`: case-insensitive category filter; `all` disables this filter.
+- `search`: searches product title and description.
+- `limit`: rows per page, clamped to 1–100 (default 100).
+- `offset`: row offset (default 0).
+
+## Compatibility and security
+
+The frontend adapter groups flat records by `item_group_id` into the existing internal `Product` + `Variant[]` model. The order Edge Function also groups the flat records before validating variant IDs, authoritative prices, and stock. The database keeps RLS enabled and grants table access only to `service_role`.

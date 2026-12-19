@@ -121,22 +121,33 @@ function groupFlatRows(rows: FlatCatalogRow[]): Product[] {
 }
 
 export async function fetchTrxProducts(signal?: AbortSignal): Promise<Product[]> {
-  const url = `${TRX_PRODUCTS_ENDPOINT}?limit=100`;
-  const response = await fetch(url, {
-    method: 'GET',
-    headers: { Accept: 'application/json', apikey: SUPABASE_PUBLISHED_KEY },
-    signal,
-  });
-  if (!response.ok) throw new Error(`Failed to load products (${response.status})`);
+  const rows: FlatCatalogRow[] = [];
+  const pageSize = 100;
+  let offset = 0;
 
-  const payload = (await response.json()) as Partial<ProductsApiResponse> & { data?: unknown[] };
-  if (!payload || typeof payload !== 'object' || !payload.success || !Array.isArray(payload.data)) {
-    throw new Error('Unexpected API response structure');
+  while (true) {
+    const url = \`\${TRX_PRODUCTS_ENDPOINT}?limit=\${pageSize}&offset=\${offset}\`;
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: { Accept: 'application/json', apikey: SUPABASE_PUBLISHED_KEY },
+      signal,
+    });
+    if (!response.ok) throw new Error(\`Failed to load products (\${response.status})\`);
+
+    const payload = (await response.json()) as Partial<ProductsApiResponse> & { data?: unknown[] };
+    if (!payload || typeof payload !== 'object' || !payload.success || !Array.isArray(payload.data)) {
+      throw new Error('Unexpected API response structure');
+    }
+
+    const page = payload.data
+      .map(sanitizeFlatRow)
+      .filter((row): row is FlatCatalogRow => row !== null);
+    rows.push(...page);
+
+    if (payload.data.length < pageSize) break;
+    offset += payload.data.length;
   }
 
-  const rows = payload.data
-    .map(sanitizeFlatRow)
-    .filter((row): row is FlatCatalogRow => row !== null);
   return groupFlatRows(rows).filter((product) => product.variants.length > 0);
 }
 
