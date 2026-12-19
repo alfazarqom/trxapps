@@ -1,4 +1,5 @@
 import type { Product, ProductsApiResponse, Variant } from '../types';
+import { SUPABASE_PUBLISHED_KEY } from './supabase';
 
 export const TRX_PRODUCTS_ENDPOINT =
   'https://yygxrqgqkyngibusdhhz.supabase.co/functions/v1/trxapps-products';
@@ -92,7 +93,7 @@ export async function fetchTrxProducts(signal?: AbortSignal): Promise<Product[]>
   const url = `${TRX_PRODUCTS_ENDPOINT}?limit=100`;
   const response = await fetch(url, {
     method: 'GET',
-    headers: { Accept: 'application/json' },
+    headers: { Accept: 'application/json', apikey: SUPABASE_PUBLISHED_KEY },
     signal,
   });
 
