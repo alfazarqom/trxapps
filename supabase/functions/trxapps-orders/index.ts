@@ -30,13 +30,13 @@ Deno.serve(async (req: Request) => {
 
       if (orderId) {
         const { data: order, error } = await supabase
-          .from('trx_orders')
+          .from('trxapps_orders')
           .select(ORDER_PUBLIC_COLUMNS)
           .eq('order_id', orderId)
           .maybeSingle();
 
         if (error) {
-          console.error('trx-orders get error:', error);
+          console.error('trxapps-orders get error:', error);
           return jsonResponse({ success: false, error: 'Unable to fetch order' }, 500, corsHeaders);
         }
 
@@ -61,7 +61,7 @@ Deno.serve(async (req: Request) => {
         }
 
         const { data: events } = await supabase
-          .from('trx_order_events')
+          .from('trxapps_order_events')
           .select('event_type, actor, created_at')
           .eq('order_id', order.order_id)
           .order('created_at', { ascending: false })
@@ -87,14 +87,14 @@ Deno.serve(async (req: Request) => {
       const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(Math.floor(rawLimit), 1), 50) : 20;
 
       const { data: orders, error } = await supabase
-        .from('trx_orders')
+        .from('trxapps_orders')
         .select(ORDER_PUBLIC_COLUMNS)
         .eq('customer_id', auth.customer.id)
         .order('created_at', { ascending: false })
         .limit(limit);
 
       if (error) {
-        console.error('trx-orders list error:', error);
+        console.error('trxapps-orders list error:', error);
         return jsonResponse({ success: false, error: 'Unable to fetch orders' }, 500, corsHeaders);
       }
 
@@ -135,13 +135,13 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      const { data, error } = await supabase.rpc('preview_trx_promo_code', {
+      const { data, error } = await supabase.rpc('trxapps_preview_promo_code', {
         p_code: promoCode,
         p_subtotal: subtotal,
       });
 
       if (error) {
-        console.error('preview_trx_promo_code error:', error);
+        console.error('trxapps_preview_promo_code error:', error);
         return jsonResponse({ success: false, error: 'Unable to validate promo code' }, 500, corsHeaders);
       }
 
@@ -162,14 +162,14 @@ Deno.serve(async (req: Request) => {
         return jsonResponse({ success: false, error: 'order_id is required' }, 400, corsHeaders);
       }
 
-      const { data, error } = await supabase.rpc('cancel_trx_order', {
+      const { data, error } = await supabase.rpc('trxapps_cancel_order', {
         p_order_id: orderId,
         p_customer_id: auth.customer.id,
         p_reason: reason,
       });
 
       if (error || !data || typeof data !== 'object') {
-        console.error('cancel_trx_order error:', error);
+        console.error('trxapps_cancel_order error:', error);
         return jsonResponse({ success: false, error: 'Unable to cancel order' }, 500, corsHeaders);
       }
 
@@ -185,7 +185,7 @@ Deno.serve(async (req: Request) => {
 
     return jsonResponse({ success: false, error: 'Unknown action' }, 400, corsHeaders);
   } catch (err) {
-    console.error('trx-orders error:', err);
+    console.error('trxapps-orders error:', err);
     return jsonResponse({ success: false, error: 'Internal server error' }, 500, corsHeaders);
   }
 });

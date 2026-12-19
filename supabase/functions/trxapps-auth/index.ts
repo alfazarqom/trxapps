@@ -37,17 +37,17 @@ Deno.serve(async (req: Request) => {
 
       const [addressesRes, ordersCountRes, unreadRes] = await Promise.all([
         supabase
-          .from('trx_customer_addresses')
+          .from('trxapps_customer_addresses')
           .select('id, label, name, phone, street, postcode, city, state, notes, is_default, created_at')
           .eq('customer_id', auth.customer.id)
           .order('is_default', { ascending: false })
           .order('created_at', { ascending: false }),
         supabase
-          .from('trx_orders')
+          .from('trxapps_orders')
           .select('id', { count: 'exact', head: true })
           .eq('customer_id', auth.customer.id),
         supabase
-          .from('trx_notifications')
+          .from('trxapps_notifications')
           .select('id', { count: 'exact', head: true })
           .eq('customer_id', auth.customer.id)
           .eq('is_read', false),
@@ -94,7 +94,7 @@ Deno.serve(async (req: Request) => {
       }
 
       const { data: existing, error } = await supabase
-        .from('trx_customers')
+        .from('trxapps_customers')
         .select('id')
         .eq('phone_e164', phoneE164)
         .maybeSingle();
@@ -145,7 +145,7 @@ Deno.serve(async (req: Request) => {
       const phoneDisplay = formatPhoneDisplay(phoneE164);
 
       const { data: created, error } = await supabase
-        .from('trx_customers')
+        .from('trxapps_customers')
         .insert({
           phone_e164: phoneE164,
           phone_display: phoneDisplay,
@@ -199,7 +199,7 @@ Deno.serve(async (req: Request) => {
       }
 
       const { data: customer, error } = await supabase
-        .from('trx_customers')
+        .from('trxapps_customers')
         .select(
           'id, phone_e164, phone_display, full_name, email, password_hash, member_label, trade_in_credit, avatar_url, failed_attempts, locked_until, created_at'
         )
@@ -239,7 +239,7 @@ Deno.serve(async (req: Request) => {
             : null;
 
         await supabase
-          .from('trx_customers')
+          .from('trxapps_customers')
           .update({
             failed_attempts: nextAttempts >= MAX_FAILED_ATTEMPTS ? 0 : nextAttempts,
             locked_until: lockUntil,
@@ -254,7 +254,7 @@ Deno.serve(async (req: Request) => {
       }
 
       await supabase
-        .from('trx_customers')
+        .from('trxapps_customers')
         .update({
           failed_attempts: 0,
           locked_until: null,
@@ -282,7 +282,7 @@ Deno.serve(async (req: Request) => {
       if (rawToken) {
         const tokenHash = await sha256Hex(rawToken);
         await supabase
-          .from('trx_customer_sessions')
+          .from('trxapps_customer_sessions')
           .update({ revoked_at: new Date().toISOString() })
           .eq('token_hash', tokenHash)
           .is('revoked_at', null);
@@ -309,7 +309,7 @@ Deno.serve(async (req: Request) => {
       }
 
       const { data: updated, error } = await supabase
-        .from('trx_customers')
+        .from('trxapps_customers')
         .update({ full_name: fullName, email: email || null })
         .eq('id', auth.customer.id)
         .select('id, phone_e164, phone_display, full_name, email, member_label, trade_in_credit, avatar_url, created_at')
@@ -348,7 +348,7 @@ Deno.serve(async (req: Request) => {
       let saved;
       if (addressId) {
         const { data, error } = await supabase
-          .from('trx_customer_addresses')
+          .from('trxapps_customer_addresses')
           .update({
             label: sanitized.label,
             name: sanitized.name,
@@ -370,7 +370,7 @@ Deno.serve(async (req: Request) => {
         saved = data;
       } else {
         const { data, error } = await supabase
-          .from('trx_customer_addresses')
+          .from('trxapps_customer_addresses')
           .insert({
             customer_id: auth.customer.id,
             label: sanitized.label,
@@ -393,7 +393,7 @@ Deno.serve(async (req: Request) => {
       }
 
       if (sanitized.isDefault) {
-        await supabase.rpc('set_default_customer_address', {
+        await supabase.rpc('trxapps_set_default_customer_address', {
           p_customer_id: auth.customer.id,
           p_address_id: saved.id,
         });
@@ -411,7 +411,7 @@ Deno.serve(async (req: Request) => {
       }
 
       await supabase
-        .from('trx_customer_addresses')
+        .from('trxapps_customer_addresses')
         .delete()
         .eq('id', addressId)
         .eq('customer_id', auth.customer.id);
@@ -421,7 +421,7 @@ Deno.serve(async (req: Request) => {
 
     return jsonResponse({ success: false, error: 'Unknown action' }, 400, corsHeaders);
   } catch (err) {
-    console.error('trx-auth error:', err);
+    console.error('trxapps-auth error:', err);
     return jsonResponse({ success: false, error: 'Internal server error' }, 500, corsHeaders);
   }
 });

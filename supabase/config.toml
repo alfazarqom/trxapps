@@ -24,29 +24,34 @@ port = 54323
 enabled = true
 site_url = "http://localhost:3000"
 
-[functions.create-trx-order]
+[edge_runtime]
+enabled = true
+policy = "oneshot"
+inspector_port = 8083
+
+[functions.trxapps-create-order]
 verify_jwt = false
 
-[functions.whatsapp-webhook]
+[functions.trxapps-whatsapp-webhook]
 verify_jwt = false
 
-[functions.whatsapp-flow-endpoint]
+[functions.trxapps-whatsapp-flow-endpoint]
 verify_jwt = false
 
-[functions.auto-reject-expired-orders]
+[functions.trxapps-auto-reject-expired-orders]
 verify_jwt = false
 
-[functions.trx-auth]
+[functions.trxapps-auth]
 verify_jwt = false
 
-[functions.trx-orders]
+[functions.trxapps-orders]
 verify_jwt = false
 
-[functions.trx-trade-in]
+[functions.trxapps-trade-in]
 verify_jwt = false
 
-[functions.trx-notifications]
+[functions.trxapps-notifications]
 verify_jwt = false
 
-[functions.trx-chat]
+[functions.trxapps-chat]
 verify_jwt = false

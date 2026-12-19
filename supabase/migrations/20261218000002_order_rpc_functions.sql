@@ -5,7 +5,7 @@
 -- ============================================================================
 
 -- 1. Atomically resolve a pending order via WhatsApp Flow confirmation or rejection.
-create or replace function public.resolve_trx_order(
+create or replace function public.trxapps_resolve_order(
   p_flow_token text,
   p_wa_id      text,
   p_decision   text,
@@ -18,7 +18,7 @@ security definer
 set search_path = public
 as $$
 declare
-  v_order public.trx_orders%rowtype;
+  v_order public.trxapps_orders%rowtype;
   v_now   timestamptz := now();
   v_note  text := nullif(trim(coalesce(p_reason, '')), '');
 begin
@@ -29,7 +29,7 @@ begin
   -- Lock the matching order row to prevent races with the 6-hour auto-reject cron.
   select *
     into v_order
-    from public.trx_orders
+    from public.trxapps_orders
    where flow_token = p_flow_token
    for update;
 
@@ -55,7 +55,7 @@ begin
 
   -- If the 6-hour window has already passed, force auto-rejection even on a confirm tap.
   if v_order.expires_at <= v_now then
-    update public.trx_orders
+    update public.trxapps_orders
        set status = 'rejected',
            rejected_at = v_now,
            rejection_reason = 'auto_expired_6h',
@@ -63,7 +63,7 @@ begin
      where id = v_order.id
     returning * into v_order;
 
-    insert into public.trx_order_events (order_id, event_type, actor, payload)
+    insert into public.trxapps_order_events (order_id, event_type, actor, payload)
     values (
       v_order.order_id,
       'auto_rejected_6h',
@@ -81,7 +81,7 @@ begin
   end if;
 
   if p_decision = 'confirm' then
-    update public.trx_orders
+    update public.trxapps_orders
        set status = 'confirmed',
            confirmed_at = v_now,
            rejection_reason = null,
@@ -89,7 +89,7 @@ begin
      where id = v_order.id
     returning * into v_order;
 
-    insert into public.trx_order_events (order_id, event_type, actor, payload)
+    insert into public.trxapps_order_events (order_id, event_type, actor, payload)
     values (
       v_order.order_id,
       'order_confirmed',
@@ -107,7 +107,7 @@ begin
       'pickup_code', v_order.pickup_code
     );
   else
-    update public.trx_orders
+    update public.trxapps_orders
        set status = 'rejected',
            rejected_at = v_now,
            rejection_reason = coalesce(v_note, 'customer_rejected'),
@@ -115,7 +115,7 @@ begin
      where id = v_order.id
     returning * into v_order;
 
-    insert into public.trx_order_events (order_id, event_type, actor, payload)
+    insert into public.trxapps_order_events (order_id, event_type, actor, payload)
     values (
       v_order.order_id,
       'order_rejected',
@@ -135,7 +135,7 @@ end;
 $$;
 
 -- 2. Atomically auto-reject all pending orders older than 6 hours.
-create or replace function public.auto_reject_expired_trx_orders()
+create or replace function public.trxapps_auto_reject_expired_orders()
 returns table (
   order_id         text,
   customer_name    text,
@@ -151,7 +151,7 @@ as $$
 begin
   return query
   with expired as (
-    update public.trx_orders o
+    update public.trxapps_orders o
        set status = 'rejected',
            rejected_at = now(),
            rejection_reason = 'auto_expired_6h'
@@ -166,7 +166,7 @@ begin
       o.rejected_at
   ),
   logged as (
-    insert into public.trx_order_events (order_id, event_type, actor, payload)
+    insert into public.trxapps_order_events (order_id, event_type, actor, payload)
     select
       e.order_id,
       'auto_rejected_6h',
@@ -186,8 +186,8 @@ end;
 $$;
 
 -- Restrict RPC execution strictly to service_role (Edge Functions & pg_cron)
-revoke all on function public.resolve_trx_order(text, text, text, text, text) from public, anon, authenticated;
-grant execute on function public.resolve_trx_order(text, text, text, text, text) to service_role;
+revoke all on function public.trxapps_resolve_order(text, text, text, text, text) from public, anon, authenticated;
+grant execute on function public.trxapps_resolve_order(text, text, text, text, text) to service_role;
 
-revoke all on function public.auto_reject_expired_trx_orders() from public, anon, authenticated;
-grant execute on function public.auto_reject_expired_trx_orders() to service_role;
+revoke all on function public.trxapps_auto_reject_expired_orders() from public, anon, authenticated;
+grant execute on function public.trxapps_auto_reject_expired_orders() to service_role;

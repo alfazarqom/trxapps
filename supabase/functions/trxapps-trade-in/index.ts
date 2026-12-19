@@ -22,13 +22,13 @@ Deno.serve(async (req: Request) => {
     // GET: Public trade-in device catalog & condition multipliers
     if (req.method === 'GET') {
       const { data: devices, error } = await supabase
-        .from('trx_trade_in_devices')
+        .from('trxapps_trade_in_devices')
         .select('id, label, category, base_credit_myr')
         .eq('is_active', true)
         .order('sort_order', { ascending: true });
 
       if (error) {
-        console.error('trx-trade-in catalog error:', error);
+        console.error('trxapps-trade-in catalog error:', error);
         return jsonResponse({ success: false, error: 'Unable to load trade-in devices' }, 500, corsHeaders);
       }
 
@@ -73,14 +73,14 @@ Deno.serve(async (req: Request) => {
 
     const auth = await getAuthenticatedCustomer(supabase, req);
 
-    const { data, error } = await supabase.rpc('calculate_and_save_trade_in_quote', {
+    const { data, error } = await supabase.rpc('trxapps_calculate_and_save_trade_in_quote', {
       p_device_id: deviceId,
       p_condition: condition,
       p_customer_id: auth?.customer.id ?? null,
     });
 
     if (error || !data || typeof data !== 'object') {
-      console.error('calculate_and_save_trade_in_quote error:', error);
+      console.error('trxapps_calculate_and_save_trade_in_quote error:', error);
       return jsonResponse({ success: false, error: 'Unable to calculate quote' }, 500, corsHeaders);
     }
 
@@ -100,7 +100,7 @@ Deno.serve(async (req: Request) => {
       corsHeaders
     );
   } catch (err) {
-    console.error('trx-trade-in error:', err);
+    console.error('trxapps-trade-in error:', err);
     return jsonResponse({ success: false, error: 'Internal server error' }, 500, corsHeaders);
   }
 });

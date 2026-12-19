@@ -60,7 +60,7 @@ async function handleIncomingTextOrderLookup(
   const flowToken = generateSecureToken(24);
 
   // Atomically validate order status, sender ownership, 6-hour expiration, and bind flow_token.
-  const { data: bindResult, error: bindError } = await supabase.rpc('bind_trx_order_whatsapp_flow', {
+  const { data: bindResult, error: bindError } = await supabase.rpc('trxapps_bind_order_whatsapp_flow', {
     p_order_id: orderId,
     p_wa_id: senderWaId,
     p_flow_token: flowToken,
@@ -68,7 +68,7 @@ async function handleIncomingTextOrderLookup(
   });
 
   if (bindError || !bindResult || typeof bindResult !== 'object') {
-    console.error('bind_trx_order_whatsapp_flow failed:', bindError);
+    console.error('trxapps_bind_order_whatsapp_flow failed:', bindError);
     await sendWhatsAppText(
       senderWaId,
       'We could not retrieve your order right now. Please try again in a moment.'
@@ -137,7 +137,7 @@ async function handleIncomingTextOrderLookup(
 
   const sent = await sendWhatsAppOrderFlow(senderWaId, res.order, flowToken);
 
-  await supabase.from('trx_order_events').insert({
+  await supabase.from('trxapps_order_events').insert({
     order_id: res.order.order_id,
     event_type: 'flow_sent',
     actor: 'whatsapp_webhook',
@@ -172,7 +172,7 @@ async function handleFlowReply(
     return;
   }
 
-  const { data: rpcResult, error: rpcError } = await supabase.rpc('resolve_trx_order', {
+  const { data: rpcResult, error: rpcError } = await supabase.rpc('trxapps_resolve_order', {
     p_flow_token: flowToken,
     p_wa_id: senderWaId,
     p_decision: rawDecision,
@@ -181,7 +181,7 @@ async function handleFlowReply(
   });
 
   if (rpcError || !rpcResult || typeof rpcResult !== 'object') {
-    console.error('resolve_trx_order failed:', rpcError);
+    console.error('trxapps_resolve_order failed:', rpcError);
     await sendWhatsAppText(
       senderWaId,
       'Unable to update your order status right now. Please try again.'
@@ -294,7 +294,7 @@ Deno.serve(async (req: Request) => {
         const senderWaId = typeof msg.from === 'string' ? msg.from.replace(/\D/g, '') : '';
         if (!wamid || !senderWaId) continue;
 
-        const { data: claimState, error: claimErr } = await supabase.rpc('claim_trx_webhook_event', {
+        const { data: claimState, error: claimErr } = await supabase.rpc('trxapps_claim_webhook_event', {
           p_wamid: wamid,
           p_event_type: msg.interactive?.type ?? msg.type ?? 'unknown',
           p_sender_wa_id: senderWaId,
@@ -303,7 +303,7 @@ Deno.serve(async (req: Request) => {
         });
 
         if (claimErr) {
-          console.error('claim_trx_webhook_event error:', claimErr);
+          console.error('trxapps_claim_webhook_event error:', claimErr);
           continue;
         }
 
@@ -328,7 +328,7 @@ Deno.serve(async (req: Request) => {
           }
 
           await supabase
-            .from('trx_whatsapp_webhook_events')
+            .from('trxapps_whatsapp_webhook_events')
             .update({
               processing_status: 'processed',
               processed_at: new Date().toISOString(),
@@ -342,7 +342,7 @@ Deno.serve(async (req: Request) => {
             errMsg
           );
           await supabase
-            .from('trx_whatsapp_webhook_events')
+            .from('trxapps_whatsapp_webhook_events')
             .update({
               processing_status: 'failed',
               error_message: errMsg.slice(0, 500),

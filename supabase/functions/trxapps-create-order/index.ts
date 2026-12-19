@@ -211,7 +211,7 @@ Deno.serve(async (req: Request) => {
     const accessToken = generateSecureToken(24);
     const accessTokenHash = await sha256Hex(accessToken);
 
-    const { data: rpcResult, error: rpcError } = await supabase.rpc('create_trx_order_atomic', {
+    const { data: rpcResult, error: rpcError } = await supabase.rpc('trxapps_create_order_atomic', {
       p_order: {
         order_id: orderId,
         pickup_code: pickupCode,
@@ -233,7 +233,7 @@ Deno.serve(async (req: Request) => {
     });
 
     if (rpcError || !rpcResult || typeof rpcResult !== 'object') {
-      console.error('create_trx_order_atomic failed:', rpcError);
+      console.error('trxapps_create_order_atomic failed:', rpcError);
       return jsonResponse({ success: false, error: 'Unable to save order' }, 500, corsHeaders);
     }
 
@@ -263,7 +263,7 @@ Deno.serve(async (req: Request) => {
       corsHeaders
     );
   } catch (err) {
-    console.error('create-trx-order error:', err);
+    console.error('trxapps-create-order error:', err);
     return jsonResponse({ success: false, error: 'Internal server error' }, 500, corsHeaders);
   }
 });

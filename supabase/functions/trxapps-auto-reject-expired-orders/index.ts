@@ -30,10 +30,10 @@ Deno.serve(async (req: Request) => {
 
   try {
     const supabase = getServiceSupabaseClient();
-    const { data, error } = await supabase.rpc('auto_reject_expired_trx_orders');
+    const { data, error } = await supabase.rpc('trxapps_auto_reject_expired_orders');
 
     if (error) {
-      console.error('auto_reject_expired_trx_orders RPC failed:', error);
+      console.error('trxapps_auto_reject_expired_orders RPC failed:', error);
       return jsonResponse({ success: false, error: error.message }, 500);
     }
 
@@ -67,7 +67,7 @@ Deno.serve(async (req: Request) => {
       orders: expiredOrders.map((o) => o.order_id),
     });
   } catch (err) {
-    console.error('auto-reject-expired-orders error:', err);
+    console.error('trxapps-auto-reject-expired-orders error:', err);
     return jsonResponse({ success: false, error: 'Internal server error' }, 500);
   }
 });

@@ -70,7 +70,7 @@ Deno.serve(async (req: Request) => {
       } else {
         const supabase = getServiceSupabaseClient();
         const { data: order } = await supabase
-          .from('trx_orders')
+          .from('trxapps_orders')
           .select(
             'order_id, pickup_code, pickup_window, status, customer_name, customer_phone, customer_wa_id, shipping_method, payment_method, address_summary, items, subtotal, shipping_cost, discount, total_amount, currency, flow_token, expires_at, rejection_reason'
           )
@@ -122,7 +122,7 @@ Deno.serve(async (req: Request) => {
         };
       } else {
         const supabase = getServiceSupabaseClient();
-        const { data: rpcResult, error: rpcError } = await supabase.rpc('resolve_trx_order', {
+        const { data: rpcResult, error: rpcError } = await supabase.rpc('trxapps_resolve_order', {
           p_flow_token: flowToken,
           p_wa_id: null,
           p_decision: decision,
@@ -131,7 +131,7 @@ Deno.serve(async (req: Request) => {
         });
 
         if (rpcError || !rpcResult || typeof rpcResult !== 'object') {
-          console.error('resolve_trx_order failed in flow endpoint:', rpcError);
+          console.error('trxapps_resolve_order failed in flow endpoint:', rpcError);
           responsePayload = {
             screen: 'STATUS_SCREEN',
             data: {
@@ -192,7 +192,7 @@ Deno.serve(async (req: Request) => {
       responsePayload = { data: { status: 'active' } };
     }
   } catch (err) {
-    console.error('whatsapp-flow-endpoint handler error:', err);
+    console.error('trxapps-whatsapp-flow-endpoint handler error:', err);
     responsePayload = {
       screen: 'STATUS_SCREEN',
       data: {

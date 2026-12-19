@@ -23,7 +23,7 @@ async function resolveOrCreateThread(
 ): Promise<{ threadId: string; newGuestToken?: string } | null> {
   if (customerId) {
     const { data: existing } = await supabase
-      .from('trx_chat_threads')
+      .from('trxapps_chat_threads')
       .select('id')
       .eq('customer_id', customerId)
       .order('last_message_at', { ascending: false })
@@ -34,7 +34,7 @@ async function resolveOrCreateThread(
     if (!createIfMissing) return null;
 
     const { data: created, error } = await supabase
-      .from('trx_chat_threads')
+      .from('trxapps_chat_threads')
       .insert({ customer_id: customerId, status: 'open' })
       .select('id')
       .single();
@@ -46,7 +46,7 @@ async function resolveOrCreateThread(
   if (guestTokenRaw) {
     const tokenHash = await sha256Hex(guestTokenRaw);
     const { data: existing } = await supabase
-      .from('trx_chat_threads')
+      .from('trxapps_chat_threads')
       .select('id')
       .eq('guest_token_hash', tokenHash)
       .maybeSingle();
@@ -59,7 +59,7 @@ async function resolveOrCreateThread(
   const newGuestToken = generateSecureToken(24);
   const newTokenHash = await sha256Hex(newGuestToken);
   const { data: created, error } = await supabase
-    .from('trx_chat_threads')
+    .from('trxapps_chat_threads')
     .insert({ guest_token_hash: newTokenHash, status: 'open' })
     .select('id')
     .single();
@@ -81,7 +81,7 @@ async function buildSpecialistReply(
     }
 
     const { data: order } = await supabase
-      .from('trx_orders')
+      .from('trxapps_orders')
       .select('order_id, status, pickup_code, total_amount, currency, rejection_reason')
       .eq('order_id', orderId)
       .eq('customer_id', customerId)
@@ -103,7 +103,7 @@ async function buildSpecialistReply(
   }
 
   const { data: settings } = await supabase
-    .from('trx_store_settings')
+    .from('trxapps_store_settings')
     .select('store_hours_label, store_name')
     .eq('id', 1)
     .maybeSingle();
@@ -148,14 +148,14 @@ Deno.serve(async (req: Request) => {
       }
 
       const { data: messages, error } = await supabase
-        .from('trx_chat_messages')
+        .from('trxapps_chat_messages')
         .select('id, sender, body, created_at')
         .eq('thread_id', thread.threadId)
         .order('created_at', { ascending: true })
         .limit(100);
 
       if (error) {
-        console.error('trx-chat load error:', error);
+        console.error('trxapps-chat load error:', error);
         return jsonResponse({ success: false, error: 'Unable to load messages' }, 500, corsHeaders);
       }
 
@@ -199,7 +199,7 @@ Deno.serve(async (req: Request) => {
     const replyText = await buildSpecialistReply(supabase, messageText, customerId);
 
     const { data: insertedCustomer, error: insCustErr } = await supabase
-      .from('trx_chat_messages')
+      .from('trxapps_chat_messages')
       .insert({
         thread_id: thread.threadId,
         sender: 'customer',
@@ -213,7 +213,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const { data: insertedReply } = await supabase
-      .from('trx_chat_messages')
+      .from('trxapps_chat_messages')
       .insert({
         thread_id: thread.threadId,
         sender: 'specialist',
@@ -223,7 +223,7 @@ Deno.serve(async (req: Request) => {
       .single();
 
     await supabase
-      .from('trx_chat_threads')
+      .from('trxapps_chat_threads')
       .update({ last_message_at: new Date().toISOString() })
       .eq('id', thread.threadId);
 
@@ -250,7 +250,7 @@ Deno.serve(async (req: Request) => {
       corsHeaders
     );
   } catch (err) {
-    console.error('trx-chat error:', err);
+    console.error('trxapps-chat error:', err);
     return jsonResponse({ success: false, error: 'Internal server error' }, 500, corsHeaders);
   }
 });

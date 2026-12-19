@@ -19,14 +19,14 @@ Deno.serve(async (req: Request) => {
   try {
     if (req.method === 'GET') {
       const { data: notifications, error } = await supabase
-        .from('trx_notifications')
+        .from('trxapps_notifications')
         .select('id, order_id, title, body, kind, target_page, target_hash, is_read, created_at')
         .eq('customer_id', auth.customer.id)
         .order('created_at', { ascending: false })
         .limit(50);
 
       if (error) {
-        console.error('trx-notifications fetch error:', error);
+        console.error('trxapps-notifications fetch error:', error);
         return jsonResponse(
           { success: false, error: 'Unable to load notifications' },
           500,
@@ -63,7 +63,7 @@ Deno.serve(async (req: Request) => {
 
     if (action === 'mark_all_read') {
       await supabase
-        .from('trx_notifications')
+        .from('trxapps_notifications')
         .update({ is_read: true })
         .eq('customer_id', auth.customer.id)
         .eq('is_read', false);
@@ -82,7 +82,7 @@ Deno.serve(async (req: Request) => {
       }
 
       await supabase
-        .from('trx_notifications')
+        .from('trxapps_notifications')
         .update({ is_read: true })
         .eq('id', notificationId)
         .eq('customer_id', auth.customer.id);
@@ -92,7 +92,7 @@ Deno.serve(async (req: Request) => {
 
     return jsonResponse({ success: false, error: 'Unknown action' }, 400, corsHeaders);
   } catch (err) {
-    console.error('trx-notifications error:', err);
+    console.error('trxapps-notifications error:', err);
     return jsonResponse({ success: false, error: 'Internal server error' }, 500, corsHeaders);
   }
 });

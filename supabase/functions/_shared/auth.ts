@@ -63,7 +63,7 @@ export async function issueCustomerSession(
   const expiresAt = new Date(Date.now() + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString();
   const userAgent = (req.headers.get('user-agent') ?? '').slice(0, 240) || null;
 
-  const { error } = await supabase.from('trx_customer_sessions').insert({
+  const { error } = await supabase.from('trxapps_customer_sessions').insert({
     customer_id: customerId,
     token_hash: tokenHash,
     user_agent: userAgent,
@@ -86,9 +86,9 @@ export async function getAuthenticatedCustomer(
 
   const tokenHash = await sha256Hex(rawToken);
   const { data: session, error } = await supabase
-    .from('trx_customer_sessions')
+    .from('trxapps_customer_sessions')
     .select(
-      'id, expires_at, revoked_at, trx_customers(id, phone_e164, phone_display, full_name, email, member_label, trade_in_credit, avatar_url, created_at)'
+      'id, expires_at, revoked_at, trxapps_customers(id, phone_e164, phone_display, full_name, email, member_label, trade_in_credit, avatar_url, created_at)'
     )
     .eq('token_hash', tokenHash)
     .is('revoked_at', null)
@@ -97,7 +97,7 @@ export async function getAuthenticatedCustomer(
   if (error || !session) return null;
   if (new Date(session.expires_at).getTime() <= Date.now()) return null;
 
-  const rawCustomer = session.trx_customers as unknown as
+  const rawCustomer = session.trxapps_customers as unknown as
     | Parameters<typeof toSafeCustomerProfile>[0]
     | Array<Parameters<typeof toSafeCustomerProfile>[0]>
     | null;
@@ -106,7 +106,7 @@ export async function getAuthenticatedCustomer(
 
   // Best-effort heartbeat update
   void supabase
-    .from('trx_customer_sessions')
+    .from('trxapps_customer_sessions')
     .update({ last_seen_at: new Date().toISOString() })
     .eq('id', session.id);
 

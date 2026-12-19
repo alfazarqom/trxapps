@@ -1,0 +1,8 @@
+# Supabase CLI local state
+.branches
+.temp
+
+# Local environment variables & secrets
+.env
+.env.*
+!.env.example

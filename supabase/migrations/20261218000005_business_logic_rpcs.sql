@@ -1,19 +1,19 @@
 -- ============================================================================
 -- Migration: 20261218000005_business_logic_rpcs.sql
 -- Purpose  : Atomic PostgreSQL RPCs encapsulating all Apple TRX business logic:
---            - preview_trx_promo_code
---            - create_trx_order_atomic (idempotency, promo, trade-in credit, audit, notif)
---            - bind_trx_order_whatsapp_flow (race-free WhatsApp owner binding)
---            - resolve_trx_order (confirm/reject/expire + automatic credit/promo refund)
---            - cancel_trx_order (owner self-cancellation for pending orders + refund)
---            - auto_reject_expired_trx_orders (SKIP LOCKED + automatic refund + notif)
---            - calculate_and_save_trade_in_quote
---            - set_default_customer_address
---            - claim_trx_webhook_event (retry-safe idempotency)
+--            - trxapps_preview_promo_code
+--            - trxapps_create_order_atomic (idempotency, promo, trade-in credit, audit, notif)
+--            - trxapps_bind_order_whatsapp_flow (race-free WhatsApp owner binding)
+--            - trxapps_resolve_order (confirm/reject/expire + automatic credit/promo refund)
+--            - trxapps_cancel_order (owner self-cancellation for pending orders + refund)
+--            - trxapps_auto_reject_expired_orders (SKIP LOCKED + automatic refund + notif)
+--            - trxapps_calculate_and_save_trade_in_quote
+--            - trxapps_set_default_customer_address
+--            - trxapps_claim_webhook_event (retry-safe idempotency)
 -- ============================================================================
 
 -- 1. Read-only promo code evaluation helper
-create or replace function public.preview_trx_promo_code(
+create or replace function public.trxapps_preview_promo_code(
   p_code     text,
   p_subtotal numeric
 )
@@ -24,7 +24,7 @@ set search_path = public
 as $$
 declare
   v_clean text := upper(trim(coalesce(p_code, '')));
-  v_promo public.trx_promo_codes%rowtype;
+  v_promo public.trxapps_promo_codes%rowtype;
   v_now   timestamptz := now();
   v_disc  numeric(12, 2) := 0;
 begin
@@ -38,7 +38,7 @@ begin
 
   select *
     into v_promo
-    from public.trx_promo_codes
+    from public.trxapps_promo_codes
    where code = v_clean;
 
   if not found or not v_promo.is_active then
@@ -89,18 +89,18 @@ end;
 $$;
 
 -- 2. Atomic order creation with idempotency, DB settings, promo, trade-in credit & audit
-create or replace function public.create_trx_order_atomic(p_order jsonb)
+create or replace function public.trxapps_create_order_atomic(p_order jsonb)
 returns jsonb
 language plpgsql
 security definer
 set search_path = public
 as $$
 declare
-  v_settings          public.trx_store_settings%rowtype;
-  v_existing          public.trx_orders%rowtype;
-  v_created           public.trx_orders%rowtype;
-  v_promo             public.trx_promo_codes%rowtype;
-  v_customer          public.trx_customers%rowtype;
+  v_settings          public.trxapps_store_settings%rowtype;
+  v_existing          public.trxapps_orders%rowtype;
+  v_created           public.trxapps_orders%rowtype;
+  v_promo             public.trxapps_promo_codes%rowtype;
+  v_customer          public.trxapps_customers%rowtype;
   v_now               timestamptz := now();
   v_idempotency_key   text := nullif(trim(coalesce(p_order->>'idempotency_key', '')), '');
   v_order_id          text := trim(coalesce(p_order->>'order_id', ''));
@@ -134,7 +134,7 @@ begin
   if v_idempotency_key is not null then
     select *
       into v_existing
-      from public.trx_orders
+      from public.trxapps_orders
      where idempotency_key = v_idempotency_key;
 
     if found then
@@ -178,7 +178,7 @@ begin
     return jsonb_build_object('ok', false, 'code', 'INVALID_ITEMS');
   end if;
 
-  select * into v_settings from public.trx_store_settings where id = 1;
+  select * into v_settings from public.trxapps_store_settings where id = 1;
   if not found then
     v_settings.currency := 'MYR';
     v_settings.store_address_summary := 'Apple The Exchange TRX · Level G Pickup Counter';
@@ -215,7 +215,7 @@ begin
   if v_promo_code_raw <> '' then
     select *
       into v_promo
-      from public.trx_promo_codes
+      from public.trxapps_promo_codes
      where code = v_promo_code_raw
      for update;
 
@@ -252,7 +252,7 @@ begin
 
     v_promo_discount := least(greatest(v_promo_discount, 0), greatest(v_subtotal - v_store_discount, 0));
 
-    update public.trx_promo_codes
+    update public.trxapps_promo_codes
        set used_count = used_count + 1
      where code = v_promo.code;
 
@@ -265,13 +265,13 @@ begin
   if v_apply_trade_in and v_customer_id is not null and v_remaining > 0 then
     select *
       into v_customer
-      from public.trx_customers
+      from public.trxapps_customers
      where id = v_customer_id
      for update;
 
     if found and v_customer.trade_in_credit > 0 then
       v_trade_in_applied := least(v_customer.trade_in_credit, v_remaining);
-      update public.trx_customers
+      update public.trxapps_customers
          set trade_in_credit = trade_in_credit - v_trade_in_applied
        where id = v_customer_id;
     end if;
@@ -281,7 +281,7 @@ begin
   v_total_amount := greatest(round(v_subtotal + v_shipping_cost - v_total_discount, 2), 0);
   v_expires_at := v_now + make_interval(hours => v_settings.order_expiry_hours);
 
-  insert into public.trx_orders (
+  insert into public.trxapps_orders (
     order_id,
     pickup_code,
     pickup_window,
@@ -339,7 +339,7 @@ begin
     into v_item_count
     from jsonb_array_elements(v_items) elem;
 
-  insert into public.trx_order_events (order_id, event_type, actor, payload)
+  insert into public.trxapps_order_events (order_id, event_type, actor, payload)
   values (
     v_created.order_id,
     'order_created',
@@ -359,7 +359,7 @@ begin
   );
 
   if v_customer_id is not null then
-    insert into public.trx_notifications (customer_id, order_id, title, body, kind, target_page)
+    insert into public.trxapps_notifications (customer_id, order_id, title, body, kind, target_page)
     values (
       v_customer_id,
       v_created.order_id,
@@ -395,7 +395,7 @@ end;
 $$;
 
 -- 3. Atomically bind a WhatsApp sender and flow_token to a pending order (prevents hijacking races)
-create or replace function public.bind_trx_order_whatsapp_flow(
+create or replace function public.trxapps_bind_order_whatsapp_flow(
   p_order_id   text,
   p_wa_id      text,
   p_flow_token text,
@@ -407,12 +407,12 @@ security definer
 set search_path = public
 as $$
 declare
-  v_order public.trx_orders%rowtype;
+  v_order public.trxapps_orders%rowtype;
   v_now   timestamptz := now();
 begin
   select *
     into v_order
-    from public.trx_orders
+    from public.trxapps_orders
    where order_id = upper(trim(coalesce(p_order_id, '')))
    for update;
 
@@ -445,7 +445,7 @@ begin
   end if;
 
   if v_order.expires_at <= v_now then
-    update public.trx_orders
+    update public.trxapps_orders
        set status = 'rejected',
            rejected_at = v_now,
            rejection_reason = 'auto_expired_6h',
@@ -455,18 +455,18 @@ begin
     returning * into v_order;
 
     if v_order.trade_in_credit_applied > 0 and v_order.customer_id is not null then
-      update public.trx_customers
+      update public.trxapps_customers
          set trade_in_credit = trade_in_credit + v_order.trade_in_credit_applied
        where id = v_order.customer_id;
     end if;
 
     if v_order.promo_code is not null then
-      update public.trx_promo_codes
+      update public.trxapps_promo_codes
          set used_count = greatest(used_count - 1, 0)
        where code = v_order.promo_code;
     end if;
 
-    insert into public.trx_order_events (order_id, event_type, actor, payload)
+    insert into public.trxapps_order_events (order_id, event_type, actor, payload)
     values (
       v_order.order_id,
       'auto_rejected_6h',
@@ -475,7 +475,7 @@ begin
     );
 
     if v_order.customer_id is not null then
-      insert into public.trx_notifications (customer_id, order_id, title, body, kind, target_page)
+      insert into public.trxapps_notifications (customer_id, order_id, title, body, kind, target_page)
       values (
         v_order.customer_id,
         v_order.order_id,
@@ -489,7 +489,7 @@ begin
     return jsonb_build_object('ok', false, 'code', 'EXPIRED', 'order_id', v_order.order_id);
   end if;
 
-  update public.trx_orders
+  update public.trxapps_orders
      set flow_token = p_flow_token,
          customer_wa_id = p_wa_id,
          flow_sent_at = v_now,
@@ -505,8 +505,8 @@ begin
 end;
 $$;
 
--- 4. Upgrade resolve_trx_order to refund trade-in credit & promo usage and emit notifications
-create or replace function public.resolve_trx_order(
+-- 4. Upgrade trxapps_resolve_order to refund trade-in credit & promo usage and emit notifications
+create or replace function public.trxapps_resolve_order(
   p_flow_token text,
   p_wa_id      text,
   p_decision   text,
@@ -519,7 +519,7 @@ security definer
 set search_path = public
 as $$
 declare
-  v_order public.trx_orders%rowtype;
+  v_order public.trxapps_orders%rowtype;
   v_now   timestamptz := now();
   v_note  text := nullif(trim(coalesce(p_reason, '')), '');
 begin
@@ -529,7 +529,7 @@ begin
 
   select *
     into v_order
-    from public.trx_orders
+    from public.trxapps_orders
    where flow_token = p_flow_token
    for update;
 
@@ -553,7 +553,7 @@ begin
 
   -- Enforce 6-hour expiration atomically
   if v_order.expires_at <= v_now then
-    update public.trx_orders
+    update public.trxapps_orders
        set status = 'rejected',
            rejected_at = v_now,
            rejection_reason = 'auto_expired_6h',
@@ -562,18 +562,18 @@ begin
     returning * into v_order;
 
     if v_order.trade_in_credit_applied > 0 and v_order.customer_id is not null then
-      update public.trx_customers
+      update public.trxapps_customers
          set trade_in_credit = trade_in_credit + v_order.trade_in_credit_applied
        where id = v_order.customer_id;
     end if;
 
     if v_order.promo_code is not null then
-      update public.trx_promo_codes
+      update public.trxapps_promo_codes
          set used_count = greatest(used_count - 1, 0)
        where code = v_order.promo_code;
     end if;
 
-    insert into public.trx_order_events (order_id, event_type, actor, payload)
+    insert into public.trxapps_order_events (order_id, event_type, actor, payload)
     values (
       v_order.order_id,
       'auto_rejected_6h',
@@ -582,7 +582,7 @@ begin
     );
 
     if v_order.customer_id is not null then
-      insert into public.trx_notifications (customer_id, order_id, title, body, kind, target_page)
+      insert into public.trxapps_notifications (customer_id, order_id, title, body, kind, target_page)
       values (
         v_order.customer_id,
         v_order.order_id,
@@ -603,7 +603,7 @@ begin
   end if;
 
   if p_decision = 'confirm' then
-    update public.trx_orders
+    update public.trxapps_orders
        set status = 'confirmed',
            confirmed_at = v_now,
            rejection_reason = null,
@@ -611,7 +611,7 @@ begin
      where id = v_order.id
     returning * into v_order;
 
-    insert into public.trx_order_events (order_id, event_type, actor, payload)
+    insert into public.trxapps_order_events (order_id, event_type, actor, payload)
     values (
       v_order.order_id,
       'order_confirmed',
@@ -620,7 +620,7 @@ begin
     );
 
     if v_order.customer_id is not null then
-      insert into public.trx_notifications (customer_id, order_id, title, body, kind, target_page)
+      insert into public.trxapps_notifications (customer_id, order_id, title, body, kind, target_page)
       values (
         v_order.customer_id,
         v_order.order_id,
@@ -641,7 +641,7 @@ begin
       'pickup_code', v_order.pickup_code
     );
   else
-    update public.trx_orders
+    update public.trxapps_orders
        set status = 'rejected',
            rejected_at = v_now,
            rejection_reason = coalesce(v_note, 'customer_rejected'),
@@ -651,18 +651,18 @@ begin
     returning * into v_order;
 
     if v_order.trade_in_credit_applied > 0 and v_order.customer_id is not null then
-      update public.trx_customers
+      update public.trxapps_customers
          set trade_in_credit = trade_in_credit + v_order.trade_in_credit_applied
        where id = v_order.customer_id;
     end if;
 
     if v_order.promo_code is not null then
-      update public.trx_promo_codes
+      update public.trxapps_promo_codes
          set used_count = greatest(used_count - 1, 0)
        where code = v_order.promo_code;
     end if;
 
-    insert into public.trx_order_events (order_id, event_type, actor, payload)
+    insert into public.trxapps_order_events (order_id, event_type, actor, payload)
     values (
       v_order.order_id,
       'order_rejected',
@@ -671,7 +671,7 @@ begin
     );
 
     if v_order.customer_id is not null then
-      insert into public.trx_notifications (customer_id, order_id, title, body, kind, target_page)
+      insert into public.trxapps_notifications (customer_id, order_id, title, body, kind, target_page)
       values (
         v_order.customer_id,
         v_order.order_id,
@@ -694,7 +694,7 @@ end;
 $$;
 
 -- 5. Authenticated customer self-cancellation for pending orders
-create or replace function public.cancel_trx_order(
+create or replace function public.trxapps_cancel_order(
   p_order_id    text,
   p_customer_id uuid,
   p_reason      text default 'customer_cancelled'
@@ -705,13 +705,13 @@ security definer
 set search_path = public
 as $$
 declare
-  v_order public.trx_orders%rowtype;
+  v_order public.trxapps_orders%rowtype;
   v_now   timestamptz := now();
   v_note  text := coalesce(nullif(trim(coalesce(p_reason, '')), ''), 'customer_cancelled');
 begin
   select *
     into v_order
-    from public.trx_orders
+    from public.trxapps_orders
    where order_id = upper(trim(coalesce(p_order_id, '')))
    for update;
 
@@ -727,7 +727,7 @@ begin
     return jsonb_build_object('ok', false, 'code', 'NOT_CANCELLABLE', 'status', v_order.status::text);
   end if;
 
-  update public.trx_orders
+  update public.trxapps_orders
      set status = 'rejected',
          rejected_at = v_now,
          rejection_reason = v_note,
@@ -736,18 +736,18 @@ begin
   returning * into v_order;
 
   if v_order.trade_in_credit_applied > 0 then
-    update public.trx_customers
+    update public.trxapps_customers
        set trade_in_credit = trade_in_credit + v_order.trade_in_credit_applied
      where id = p_customer_id;
   end if;
 
   if v_order.promo_code is not null then
-    update public.trx_promo_codes
+    update public.trxapps_promo_codes
        set used_count = greatest(used_count - 1, 0)
      where code = v_order.promo_code;
   end if;
 
-  insert into public.trx_order_events (order_id, event_type, actor, payload)
+  insert into public.trxapps_order_events (order_id, event_type, actor, payload)
   values (
     v_order.order_id,
     'order_cancelled_by_customer',
@@ -755,7 +755,7 @@ begin
     jsonb_build_object('reason', v_note)
   );
 
-  insert into public.trx_notifications (customer_id, order_id, title, body, kind, target_page)
+  insert into public.trxapps_notifications (customer_id, order_id, title, body, kind, target_page)
   values (
     p_customer_id,
     v_order.order_id,
@@ -775,8 +775,8 @@ begin
 end;
 $$;
 
--- 6. Upgrade auto_reject_expired_trx_orders with SKIP LOCKED, refunds & notifications
-create or replace function public.auto_reject_expired_trx_orders()
+-- 6. Upgrade trxapps_auto_reject_expired_orders with SKIP LOCKED, refunds & notifications
+create or replace function public.trxapps_auto_reject_expired_orders()
 returns table (
   order_id         text,
   customer_name    text,
@@ -793,13 +793,13 @@ begin
   return query
   with locked as (
     select o.id
-      from public.trx_orders o
+      from public.trxapps_orders o
      where o.status = 'pending'
        and o.expires_at <= now()
      for update skip locked
   ),
   expired as (
-    update public.trx_orders o
+    update public.trxapps_orders o
        set status = 'rejected',
            rejected_at = now(),
            rejection_reason = 'auto_expired_6h'
@@ -823,7 +823,7 @@ begin
      group by e.customer_id
   ),
   refunded_customers as (
-    update public.trx_customers c
+    update public.trxapps_customers c
        set trade_in_credit = c.trade_in_credit + cr.total_refund
       from credit_refunds cr
      where c.id = cr.customer_id
@@ -835,13 +835,13 @@ begin
      group by e.promo_code
   ),
   refunded_promos as (
-    update public.trx_promo_codes p
+    update public.trxapps_promo_codes p
        set used_count = greatest(p.used_count - pr.release_count, 0)
       from promo_refunds pr
      where p.code = pr.promo_code
   ),
   logged as (
-    insert into public.trx_order_events (order_id, event_type, actor, payload)
+    insert into public.trxapps_order_events (order_id, event_type, actor, payload)
     select
       e.order_id,
       'auto_rejected_6h',
@@ -855,7 +855,7 @@ begin
     from expired e
   ),
   notified as (
-    insert into public.trx_notifications (customer_id, order_id, title, body, kind, target_page)
+    insert into public.trxapps_notifications (customer_id, order_id, title, body, kind, target_page)
     select
       e.customer_id,
       e.order_id,
@@ -878,7 +878,7 @@ end;
 $$;
 
 -- 7. Server-side trade-in quote calculation & persistence
-create or replace function public.calculate_and_save_trade_in_quote(
+create or replace function public.trxapps_calculate_and_save_trade_in_quote(
   p_device_id   text,
   p_condition   text,
   p_customer_id uuid default null
@@ -889,11 +889,11 @@ security definer
 set search_path = public
 as $$
 declare
-  v_device     public.trx_trade_in_devices%rowtype;
+  v_device     public.trxapps_trade_in_devices%rowtype;
   v_cond       text := lower(trim(coalesce(p_condition, '')));
   v_multiplier numeric(4, 2);
   v_estimated  numeric(12, 2);
-  v_quote      public.trx_trade_in_quotes%rowtype;
+  v_quote      public.trxapps_trade_in_quotes%rowtype;
 begin
   if v_cond = 'flawless' then
     v_multiplier := 1.00;
@@ -907,7 +907,7 @@ begin
 
   select *
     into v_device
-    from public.trx_trade_in_devices
+    from public.trxapps_trade_in_devices
    where id = lower(trim(coalesce(p_device_id, '')))
      and is_active = true;
 
@@ -917,7 +917,7 @@ begin
 
   v_estimated := round(v_device.base_credit_myr * v_multiplier, 0);
 
-  insert into public.trx_trade_in_quotes (
+  insert into public.trxapps_trade_in_quotes (
     customer_id,
     device_id,
     device_label,
@@ -940,11 +940,11 @@ begin
   returning * into v_quote;
 
   if p_customer_id is not null then
-    update public.trx_customers
+    update public.trxapps_customers
        set trade_in_credit = v_estimated
      where id = p_customer_id;
 
-    insert into public.trx_notifications (customer_id, title, body, kind, target_page)
+    insert into public.trxapps_notifications (customer_id, title, body, kind, target_page)
     values (
       p_customer_id,
       'Trade-In Estimate Saved',
@@ -973,7 +973,7 @@ end;
 $$;
 
 -- 8. Atomically set default shipping address for a customer
-create or replace function public.set_default_customer_address(
+create or replace function public.trxapps_set_default_customer_address(
   p_customer_id uuid,
   p_address_id  uuid
 )
@@ -987,7 +987,7 @@ declare
 begin
   select exists (
     select 1
-      from public.trx_customer_addresses
+      from public.trxapps_customer_addresses
      where id = p_address_id and customer_id = p_customer_id
   ) into v_exists;
 
@@ -995,12 +995,12 @@ begin
     return false;
   end if;
 
-  update public.trx_customer_addresses
+  update public.trxapps_customer_addresses
      set is_default = false
    where customer_id = p_customer_id
      and is_default = true;
 
-  update public.trx_customer_addresses
+  update public.trxapps_customer_addresses
      set is_default = true
    where id = p_address_id
      and customer_id = p_customer_id;
@@ -1010,7 +1010,7 @@ end;
 $$;
 
 -- 9. Retry-safe Meta WhatsApp webhook event claimer
-create or replace function public.claim_trx_webhook_event(
+create or replace function public.trxapps_claim_webhook_event(
   p_wamid        text,
   p_event_type   text,
   p_sender_wa_id text,
@@ -1023,9 +1023,9 @@ security definer
 set search_path = public
 as $$
 declare
-  v_existing public.trx_whatsapp_webhook_events%rowtype;
+  v_existing public.trxapps_whatsapp_webhook_events%rowtype;
 begin
-  insert into public.trx_whatsapp_webhook_events (
+  insert into public.trxapps_whatsapp_webhook_events (
     wamid,
     event_type,
     sender_wa_id,
@@ -1051,12 +1051,12 @@ begin
 
   select *
     into v_existing
-    from public.trx_whatsapp_webhook_events
+    from public.trxapps_whatsapp_webhook_events
    where wamid = p_wamid
    for update;
 
   if v_existing.processing_status = 'failed' then
-    update public.trx_whatsapp_webhook_events
+    update public.trxapps_whatsapp_webhook_events
        set processing_status = 'processing',
            attempt_count = v_existing.attempt_count + 1,
            error_message = null
@@ -1069,29 +1069,29 @@ end;
 $$;
 
 -- Restrict ALL RPC execution strictly to service_role
-revoke all on function public.preview_trx_promo_code(text, numeric) from public, anon, authenticated;
-grant execute on function public.preview_trx_promo_code(text, numeric) to service_role;
+revoke all on function public.trxapps_preview_promo_code(text, numeric) from public, anon, authenticated;
+grant execute on function public.trxapps_preview_promo_code(text, numeric) to service_role;
 
-revoke all on function public.create_trx_order_atomic(jsonb) from public, anon, authenticated;
-grant execute on function public.create_trx_order_atomic(jsonb) to service_role;
+revoke all on function public.trxapps_create_order_atomic(jsonb) from public, anon, authenticated;
+grant execute on function public.trxapps_create_order_atomic(jsonb) to service_role;
 
-revoke all on function public.bind_trx_order_whatsapp_flow(text, text, text, text) from public, anon, authenticated;
-grant execute on function public.bind_trx_order_whatsapp_flow(text, text, text, text) to service_role;
+revoke all on function public.trxapps_bind_order_whatsapp_flow(text, text, text, text) from public, anon, authenticated;
+grant execute on function public.trxapps_bind_order_whatsapp_flow(text, text, text, text) to service_role;
 
-revoke all on function public.resolve_trx_order(text, text, text, text, text) from public, anon, authenticated;
-grant execute on function public.resolve_trx_order(text, text, text, text, text) to service_role;
+revoke all on function public.trxapps_resolve_order(text, text, text, text, text) from public, anon, authenticated;
+grant execute on function public.trxapps_resolve_order(text, text, text, text, text) to service_role;
 
-revoke all on function public.cancel_trx_order(text, uuid, text) from public, anon, authenticated;
-grant execute on function public.cancel_trx_order(text, uuid, text) to service_role;
+revoke all on function public.trxapps_cancel_order(text, uuid, text) from public, anon, authenticated;
+grant execute on function public.trxapps_cancel_order(text, uuid, text) to service_role;
 
-revoke all on function public.auto_reject_expired_trx_orders() from public, anon, authenticated;
-grant execute on function public.auto_reject_expired_trx_orders() to service_role;
+revoke all on function public.trxapps_auto_reject_expired_orders() from public, anon, authenticated;
+grant execute on function public.trxapps_auto_reject_expired_orders() to service_role;
 
-revoke all on function public.calculate_and_save_trade_in_quote(text, text, uuid) from public, anon, authenticated;
-grant execute on function public.calculate_and_save_trade_in_quote(text, text, uuid) to service_role;
+revoke all on function public.trxapps_calculate_and_save_trade_in_quote(text, text, uuid) from public, anon, authenticated;
+grant execute on function public.trxapps_calculate_and_save_trade_in_quote(text, text, uuid) to service_role;
 
-revoke all on function public.set_default_customer_address(uuid, uuid) from public, anon, authenticated;
-grant execute on function public.set_default_customer_address(uuid, uuid) to service_role;
+revoke all on function public.trxapps_set_default_customer_address(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.trxapps_set_default_customer_address(uuid, uuid) to service_role;
 
-revoke all on function public.claim_trx_webhook_event(text, text, text, text, jsonb) from public, anon, authenticated;
-grant execute on function public.claim_trx_webhook_event(text, text, text, text, jsonb) to service_role;
+revoke all on function public.trxapps_claim_webhook_event(text, text, text, text, jsonb) from public, anon, authenticated;
+grant execute on function public.trxapps_claim_webhook_event(text, text, text, text, jsonb) to service_role;

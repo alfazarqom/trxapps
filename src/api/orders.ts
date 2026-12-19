@@ -31,7 +31,7 @@ export interface CreateOrderResult {
 /**
  * Fallback wa.me link without exposing the business number on the frontend.
  * The real pre-addressed WhatsApp URL is generated server-side inside the
- * `create-trx-order` Edge Function using the `WHATSAPP_BUSINESS_NUMBER` Supabase Secret.
+ * `trxapps-create-order` Edge Function using the `WHATSAPP_BUSINESS_NUMBER` Supabase Secret.
  */
 export function buildWhatsAppConfirmationUrl(orderId: string): string {
   const message = encodeURIComponent(`Hi Apple TRX, I would like to confirm my order: ${orderId}`);
@@ -53,8 +53,8 @@ export function formatOrderStatusLabel(status: CreateOrderResult['status']):
 }
 
 /**
- * Calls the Supabase Edge Function `create-trx-order` to persist the order
- * into `public.trx_orders` with server-computed totals, a 6-hour expiration window,
+ * Calls the Supabase Edge Function `trxapps-create-order` to persist the order
+ * into `public.trxapps_orders` with server-computed totals, a 6-hour expiration window,
  * and a `whatsapp_url` built from the `WHATSAPP_BUSINESS_NUMBER` Supabase Secret.
  */
 export async function createTrxOrder(
@@ -79,7 +79,7 @@ export async function createTrxOrder(
     })),
   };
 
-  const response = await fetch(`${SUPABASE_URL}/functions/v1/create-trx-order`, {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/trxapps-create-order`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
