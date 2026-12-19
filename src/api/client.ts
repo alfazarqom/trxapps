@@ -1,5 +1,7 @@
-const DEFAULT_SUPABASE_URL = 'https://yygxrqgqkyngibusdhhz.supabase.co';
-const DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_bUL80dyV1rQ9s-LzSsXEuA_uaeGK0AI';
+import {
+  SUPABASE_PUBLISHED_KEY as DEFAULT_SUPABASE_PUBLISHABLE_KEY,
+  SUPABASE_URL as DEFAULT_SUPABASE_URL,
+} from './supabase';
 
 const envUrl =
   typeof import.meta.env?.VITE_SUPABASE_URL === 'string'
