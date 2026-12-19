@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apple TRX — Profile</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="9c8859cf745f16f1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#1C1C1E',
+        'on-accent': '#FFFFFF',
+        'rose': '#E1306C',
+        'success': '#248A3D',
+        'on-success': '#0A0A0A',
+        'light-primary': '#0066CC',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0055B3',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#6C6C70',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E5E5EA',
+        'light-on-secondary-container': '#1C1C1E',
+        'light-tertiary': '#248A3D',
+        'light-on-tertiary': '#0A0A0A',
+        'light-tertiary-container': '#D1F2D9',
+        'light-on-tertiary-container': '#0A3D17',
+        'light-error': '#D70015',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFD9DC',
+        'light-on-error-container': '#7A000C',
+        'light-background': '#F2F2F7',
+        'light-on-background': '#1C1C1E',
+        'light-surface': '#F2F2F7',
+        'light-surface-dim': '#E5E5EA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F2F7',
+        'light-surface-container': '#E5E5EA',
+        'light-surface-container-high': '#D1D1D6',
+        'light-surface-container-highest': '#C7C7CC',
+        'light-on-surface': '#1C1C1E',
+        'light-surface-variant': '#E5E5EA',
+        'light-on-surface-variant': '#636366',
+        'light-outline': '#8E8E93',
+        'light-outline-variant': '#D1D1D6',
+        'light-inverse-surface': '#1C1C1E',
+        'light-inverse-on-surface': '#F2F2F7',
+        'light-inverse-primary': '#66B2FF',
+        'dark-primary': '#0A84FF',
+        'dark-on-primary': '#1F1F1F',
+        'dark-primary-container': '#0055B3',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#AEAEB2',
+        'dark-on-secondary': '#1C1C1E',
+        'dark-secondary-container': '#2C2C2E',
+        'dark-on-secondary-container': '#E5E5EA',
+        'dark-tertiary': '#30D158',
+        'dark-on-tertiary': '#003913',
+        'dark-tertiary-container': '#1E6F34',
+        'dark-on-tertiary-container': '#D1F2D9',
+        'dark-error': '#FF453A',
+        'dark-on-error': '#242424',
+        'dark-error-container': '#7A000C',
+        'dark-on-error-container': '#FFD9DC',
+        'dark-background': '#000000',
+        'dark-on-background': '#F2F2F7',
+        'dark-surface': '#1C1C1E',
+        'dark-surface-dim': '#1C1C1E',
+        'dark-surface-bright': '#3A3A3C',
+        'dark-surface-container-lowest': '#1C1C1E',
+        'dark-surface-container-low': '#2C2C2E',
+        'dark-surface-container': '#3A3A3C',
+        'dark-surface-container-high': '#48484A',
+        'dark-surface-container-highest': '#636366',
+        'dark-on-surface': '#F2F2F7',
+        'dark-surface-variant': '#2C2C2E',
+        'dark-on-surface-variant': '#AEAEB2',
+        'dark-outline': '#8E8E93',
+        'dark-outline-variant': '#38383A',
+        'dark-inverse-surface': '#F2F2F7',
+        'dark-inverse-on-surface': '#1C1C1E',
+        'dark-inverse-primary': '#0066CC',
+      },
+      borderRadius: {
+        'sm': '10px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Plus Jakarta Sans"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '41px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '25px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '-0.05px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+        'banner': '600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'banner': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'banner': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-surface font-body antialiased">
+
+  <div class="max-w-[390px] mx-auto h-screen overflow-hidden flex flex-col bg-light-background text-light-on-surface">
+
+    <!-- Sticky Header (AppShell parity) -->
+    <header class="shrink-0 sticky top-0 z-30 flex items-center justify-between px-page-margin py-gutter-md bg-light-surface/95 border-b border-light-outline-variant">
+      <a href="../home/Home.html" class="inline-flex items-center gap-gutter-sm min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAioktdpJcyFiytGbB5fxdi4ay3nlP3T6D-KxLYQe4KmUnZPIWoxgGiQ8_a9dyTNEcSIUPlXUJcY90FLXz85Fu1twgf2ACR84Kz5N2D71ublHTz2l1CgjBONNF2Z5gq5dRnPIcC76WzEdNb_td2ra3aehAClIboK2bsK8sJJCTLO04waeFGkDtRuZEvGsaAZolugA6AIPXhZAMJRKFVYMfcrrFIdfgriqi5epIPr7QsV8PeVivut0F7vy0" alt="Apple TRX logo" class="w-6 h-6 object-contain shrink-0" data-stitch-original-src="55f54db6e1679e3e===../../uploads/logo-1-c21fc4.png">
+        <span class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Apple TRX</span>
+      </a>
+      <div class="flex items-center gap-gutter-xs">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+        </button>
+        <a href="../cart/CartPages.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Shopping bag" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_bag</span>
+        </a>
+        <a href="../profile/ProfilePage.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Profile" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-light-primary hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 min-h-0 overflow-y-auto px-page-margin py-gutter-lg pb-8 flex flex-col gap-gutter-xl">
+
+      <!-- Customer Identity Card -->
+      <section class="flex items-center gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCYdbVZjm0_3fMEnMuk3YK-mv0RT0NzvjHzpy_psffKh_1fQ5ubJQ9EVZ5cTsoNpsqLVUCbM0-PD6LnyyWnEsJX91zFVuMXzpZGzdT-jEFMIFNKtBByrDd68UOscuBkCNFQNBvj8nV5WpApuQHHtoPaz-FgB5NWmVsuo8IU-zn4LEy83yvztjRaziAa6pkGnJyUH_Ps9qSmn4KNN1y-ouLFk-d7ngZrzcLXaEt3EQL3GvQbIE1Yuk23a94" alt="Aiman Hakim profile photo" class="w-16 h-16 rounded-full object-cover shrink-0 bg-light-surface-container-low" data-stitch-original-src="14b20fbcb14e4750===../../images/avatar_customer.jpg">
+        <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+          <h1 class="truncate font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Aiman Hakim</h1>
+          <p class="truncate font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">aiman.hakim@icloud.com</p>
+          <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-primary" data-design-text-token="label-sm">
+            TRX Member · Kuala Lumpur
+          </span>
+        </div>
+      </section>
+
+      <!-- Account Quick Stats -->
+      <section aria-label="Account summary" class="grid grid-cols-2 gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs p-gutter-md rounded-lg bg-light-surface-container-lowest shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Trade-In Credit</span>
+          <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md"><span class="text-[0.72em] font-medium">RM</span> 1,250</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs p-gutter-md rounded-lg bg-light-surface-container-lowest shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Active Orders</span>
+          <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">1 Pickup</span>
+        </div>
+      </section>
+
+      <!-- Orders & Store Preferences -->
+      <section aria-labelledby="heading-account-links" class="flex flex-col gap-gutter-sm">
+        <h2 id="heading-account-links" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Your Account</h2>
+        <div class="flex flex-col divide-y divide-light-outline-variant rounded-lg bg-light-surface-container-lowest shadow-[0_2px_8px_rgba(0,0,0,0.08)] overflow-hidden">
+          <a href="../cart/CartPages.html" class="min-h-[52px] px-gutter-lg py-gutter-md flex items-center justify-between hover:bg-light-surface-container-low">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">inventory_2</span>
+              <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">My Orders &amp; Pickups</span>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#saved-store" class="min-h-[52px] px-gutter-lg py-gutter-md flex items-center justify-between hover:bg-light-surface-container-low">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">location_on</span>
+              <div class="flex flex-col">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Preferred Store</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Apple The Exchange TRX</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#payment-methods" class="min-h-[52px] px-gutter-lg py-gutter-md flex items-center justify-between hover:bg-light-surface-container-low">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">credit_card</span>
+              <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Payment Methods</span>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Sign Out -->
+      <section class="pt-gutter-sm">
+        <a href="../auth/AuthScreen.html" class="w-full inline-flex items-center justify-center min-h-[48px] px-5 py-3 rounded-full bg-light-error-container text-light-on-error-container hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-error transition-opacity duration-state-change ease-state-change">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Sign Out</span>
+        </a>
+      </section>
+
+    </main>
+
+    <!-- Sticky Bottom Navigation (AppShell parity) -->
+    <nav aria-label="Primary navigation" class="shrink-0 sticky bottom-0 z-30 flex items-center justify-around px-page-margin py-gutter-xs bg-light-surface/95 border-t border-light-outline-variant">
+      <a href="../home/Home.html" class="min-h-[44px] min-w-[64px] flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-sm transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+      </a>
+      <a href="../shop/ShopPage.html" class="min-h-[44px] min-w-[64px] flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-sm transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">storefront</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Shop</span>
+      </a>
+      <a href="../live-chat/LivechatPages.html" class="min-h-[44px] min-w-[64px] flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-sm transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chat</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Live Chat</span>
+      </a>
+    </nav>
+
+  </div>
+
+
+
+</body></html>

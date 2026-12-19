@@ -1,0 +1,360 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apple TRX — Customer Service</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="9c8859cf745f16f1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#1C1C1E',
+        'on-accent': '#FFFFFF',
+        'rose': '#E1306C',
+        'success': '#248A3D',
+        'on-success': '#0A0A0A',
+        'light-primary': '#0066CC',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0055B3',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#6C6C70',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E5E5EA',
+        'light-on-secondary-container': '#1C1C1E',
+        'light-tertiary': '#248A3D',
+        'light-on-tertiary': '#0A0A0A',
+        'light-tertiary-container': '#D1F2D9',
+        'light-on-tertiary-container': '#0A3D17',
+        'light-error': '#D70015',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFD9DC',
+        'light-on-error-container': '#7A000C',
+        'light-background': '#F2F2F7',
+        'light-on-background': '#1C1C1E',
+        'light-surface': '#F2F2F7',
+        'light-surface-dim': '#E5E5EA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F2F7',
+        'light-surface-container': '#E5E5EA',
+        'light-surface-container-high': '#D1D1D6',
+        'light-surface-container-highest': '#C7C7CC',
+        'light-on-surface': '#1C1C1E',
+        'light-surface-variant': '#E5E5EA',
+        'light-on-surface-variant': '#636366',
+        'light-outline': '#8E8E93',
+        'light-outline-variant': '#D1D1D6',
+        'light-inverse-surface': '#1C1C1E',
+        'light-inverse-on-surface': '#F2F2F7',
+        'light-inverse-primary': '#66B2FF',
+        'dark-primary': '#0A84FF',
+        'dark-on-primary': '#1F1F1F',
+        'dark-primary-container': '#0055B3',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#AEAEB2',
+        'dark-on-secondary': '#1C1C1E',
+        'dark-secondary-container': '#2C2C2E',
+        'dark-on-secondary-container': '#E5E5EA',
+        'dark-tertiary': '#30D158',
+        'dark-on-tertiary': '#003913',
+        'dark-tertiary-container': '#1E6F34',
+        'dark-on-tertiary-container': '#D1F2D9',
+        'dark-error': '#FF453A',
+        'dark-on-error': '#242424',
+        'dark-error-container': '#7A000C',
+        'dark-on-error-container': '#FFD9DC',
+        'dark-background': '#000000',
+        'dark-on-background': '#F2F2F7',
+        'dark-surface': '#1C1C1E',
+        'dark-surface-dim': '#1C1C1E',
+        'dark-surface-bright': '#3A3A3C',
+        'dark-surface-container-lowest': '#1C1C1E',
+        'dark-surface-container-low': '#2C2C2E',
+        'dark-surface-container': '#3A3A3C',
+        'dark-surface-container-high': '#48484A',
+        'dark-surface-container-highest': '#636366',
+        'dark-on-surface': '#F2F2F7',
+        'dark-surface-variant': '#2C2C2E',
+        'dark-on-surface-variant': '#AEAEB2',
+        'dark-outline': '#8E8E93',
+        'dark-outline-variant': '#38383A',
+        'dark-inverse-surface': '#F2F2F7',
+        'dark-inverse-on-surface': '#1C1C1E',
+        'dark-inverse-primary': '#0066CC',
+      },
+      borderRadius: {
+        'sm': '10px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Plus Jakarta Sans"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '41px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '25px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '-0.05px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+        'banner': '600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'banner': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'banner': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-surface font-body antialiased">
+
+  <div class="max-w-[390px] mx-auto h-screen overflow-hidden flex flex-col bg-light-background text-light-on-surface">
+
+    <!-- Contextual Header -->
+    <header class="shrink-0 sticky top-0 z-30 flex items-center justify-between px-page-margin py-gutter-md bg-light-surface border-b border-light-outline-variant">
+      <a href="../home/Home.html" aria-label="Back to Home" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Customer Service</h1>
+      <a href="../live-chat/LivechatPages.html" aria-label="Live Chat" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-h-0 overflow-y-auto px-page-margin py-gutter-lg pb-8 flex flex-col gap-gutter-xl">
+
+      <!-- Section Tabs -->
+      <div role="tablist" aria-label="Customer service topics" class="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar pb-1">
+        <button type="button" role="tab" aria-selected="true" data-tab-target="faq" class="cs-tab shrink-0 min-h-[44px] px-4 py-2 rounded-full bg-light-inverse-surface text-light-inverse-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary" data-design-text-token="label-md">FAQ</button>
+        <button type="button" role="tab" aria-selected="false" data-tab-target="shipping-policy" class="cs-tab shrink-0 min-h-[44px] px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary" data-design-text-token="label-md">Shipping Policy</button>
+        <button type="button" role="tab" aria-selected="false" data-tab-target="returns-refunds" class="cs-tab shrink-0 min-h-[44px] px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary" data-design-text-token="label-md">Returns &amp; Refunds</button>
+        <button type="button" role="tab" aria-selected="false" data-tab-target="warranty-policy" class="cs-tab shrink-0 min-h-[44px] px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary" data-design-text-token="label-md">Warranty Policy</button>
+      </div>
+
+      <!-- Panel: FAQ -->
+      <section id="faq" data-tab-panel="faq" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">Frequently Asked Questions</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Quick answers for orders, store pickup at The Exchange TRX, and Apple device support.</p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <article class="rounded-lg bg-light-surface-container-lowest shadow-[0_2px_8px_rgba(0,0,0,0.08)] overflow-hidden">
+            <button type="button" aria-expanded="true" class="faq-toggle w-full min-h-[44px] px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+              <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">How does Same-Day Pickup at Apple TRX work?</span>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant shrink-0" aria-hidden="true">expand_less</span>
+            </button>
+            <div class="faq-body px-gutter-lg pb-gutter-lg">
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Place your order before 18:00 MYT and select Pickup at The Exchange TRX. You will receive a ready notification with your pickup pass within 2 hours.</p>
+            </div>
+          </article>
+
+          <article class="rounded-lg bg-light-surface-container-lowest shadow-[0_2px_8px_rgba(0,0,0,0.08)] overflow-hidden">
+            <button type="button" aria-expanded="false" class="faq-toggle w-full min-h-[44px] px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+              <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Can I trade in my old iPhone online or in store?</span>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+            </button>
+            <div class="faq-body hidden px-gutter-lg pb-gutter-lg">
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Yes. Bring your eligible device to Apple The Exchange TRX for an instant assessment and up to RM 3,450 credit toward a new iPhone or Mac.</p>
+            </div>
+          </article>
+
+          <article class="rounded-lg bg-light-surface-container-lowest shadow-[0_2px_8px_rgba(0,0,0,0.08)] overflow-hidden">
+            <button type="button" aria-expanded="false" class="faq-toggle w-full min-h-[44px] px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+              <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Are 0% Easy Payment Plans available?</span>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+            </button>
+            <div class="faq-body hidden px-gutter-lg pb-gutter-lg">
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">0% installment plans up to 24 months are available on orders above RM 1,000 with participating Malaysian bank credit cards.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Panel: Shipping Policy -->
+      <section id="shipping-policy" data-tab-panel="shipping-policy" class="hidden flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">Shipping Policy</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Free insured delivery across Peninsular and East Malaysia, or rapid pickup at The Exchange TRX.</p>
+        </div>
+
+        <article class="p-gutter-lg rounded-lg bg-light-surface-container-lowest shadow-[0_2px_8px_rgba(0,0,0,0.08)] flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">TRX Store Pickup</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Ready in 2 hours · Ground Floor, TRX</p>
+            </div>
+            <span class="font-mono text-mono-sm text-light-tertiary tabular-nums" data-design-text-token="mono-sm">FREE</span>
+          </div>
+          <div class="border-t border-light-outline-variant pt-gutter-md flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Klang Valley Express</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Next business day · Signature required</p>
+            </div>
+            <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm"><span class="text-[0.72em] font-medium">RM</span> 15</span>
+          </div>
+          <div class="border-t border-light-outline-variant pt-gutter-md flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Nationwide Standard</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">2–4 business days · Free above RM 350</p>
+            </div>
+            <span class="font-mono text-mono-sm text-light-tertiary tabular-nums" data-design-text-token="mono-sm">FREE</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Panel: Returns & Refunds -->
+      <section id="returns-refunds" data-tab-panel="returns-refunds" class="hidden flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">Returns &amp; Refunds</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Changed your mind? Return eligible Apple products within 14 calendar days of delivery or pickup.</p>
+        </div>
+
+        <article class="p-gutter-lg rounded-lg bg-light-surface-container-lowest shadow-[0_2px_8px_rgba(0,0,0,0.08)] flex flex-col gap-gutter-md">
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[22px] text-light-primary shrink-0" aria-hidden="true">assignment_return</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">14-Day Return Window</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Items must be in original packaging with all accessories, cables, and documentation intact.</p>
+            </div>
+          </div>
+          <div class="border-t border-light-outline-variant pt-gutter-md flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[22px] text-light-primary shrink-0" aria-hidden="true">payments</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Refund Processing</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Refunds are issued to your original payment method within 3–5 business days for FPX/eWallet, or 7–14 days for cards.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Panel: Warranty Policy -->
+      <section id="warranty-policy" data-tab-panel="warranty-policy" class="hidden flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">Warranty Policy</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Every Apple hardware product sold at Apple Store Malaysia includes official coverage.</p>
+        </div>
+
+        <article class="p-gutter-lg rounded-lg bg-light-surface-container-lowest shadow-[0_2px_8px_rgba(0,0,0,0.08)] flex flex-col gap-gutter-md">
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[22px] text-light-tertiary shrink-0" aria-hidden="true">verified_user</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">1-Year Apple Limited Warranty</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Covers manufacturing defects and includes 90 days of complimentary technical support.</p>
+            </div>
+          </div>
+          <div class="border-t border-light-outline-variant pt-gutter-md flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[22px] text-light-primary shrink-0" aria-hidden="true">build_circle</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">AppleCare+ &amp; Genius Bar</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Add AppleCare+ within 60 days of purchase for accidental damage protection and priority service at Apple TRX.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Contact Specialist Info -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-gutter-lg rounded-lg bg-light-surface-container-lowest shadow-[0_2px_8px_rgba(0,0,0,0.08)] flex flex-col gap-gutter-xs">
+        <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Still need help?</h3>
+        <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Our Apple TRX Specialists are online daily from 10:00 to 22:00 MYT.</p>
+      </article>
+
+    </main>
+
+    <!-- Sticky Bottom Action Bar -->
+    <footer class="shrink-0 sticky bottom-0 z-30 px-page-margin py-gutter-md bg-light-surface border-t border-light-outline-variant">
+      <a href="../live-chat/LivechatPages.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-5 py-3 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Contact Us via Live Chat</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = Array.from(document.querySelectorAll('.cs-tab'));
+      const panels = Array.from(document.querySelectorAll('[data-tab-panel]'));
+      const activateTab = (target) => {
+        if (!panels.some((p) => p.dataset.tabPanel === target)) target = 'faq';
+        tabs.forEach((tab) => {
+          const active = tab.dataset.tabTarget === target;
+          tab.setAttribute('aria-selected', String(active));
+          tab.className = active
+            ? 'cs-tab shrink-0 min-h-[44px] px-4 py-2 rounded-full bg-light-inverse-surface text-light-inverse-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary'
+            : 'cs-tab shrink-0 min-h-[44px] px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary';
+        });
+        panels.forEach((panel) => {
+          panel.classList.toggle('hidden', panel.dataset.tabPanel !== target);
+        });
+      };
+
+      tabs.forEach((tab) => tab.addEventListener('click', () => activateTab(tab.dataset.tabTarget)));
+      if (window.location.hash) activateTab(window.location.hash.slice(1));
+
+      document.querySelectorAll('.faq-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!expanded));
+          const body = btn.nextElementSibling;
+          const icon = btn.querySelector('.material-symbols-outlined');
+          if (body) body.classList.toggle('hidden', expanded);
+          if (icon) icon.textContent = expanded ? 'expand_more' : 'expand_less';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

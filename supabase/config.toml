@@ -1,0 +1,52 @@
+project_id = "apple-trx-store"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 15
+
+[db.seed]
+enabled = false
+sql_paths = ["./seed.sql"]
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+
+[functions.create-trx-order]
+verify_jwt = false
+
+[functions.whatsapp-webhook]
+verify_jwt = false
+
+[functions.whatsapp-flow-endpoint]
+verify_jwt = false
+
+[functions.auto-reject-expired-orders]
+verify_jwt = false
+
+[functions.trx-auth]
+verify_jwt = false
+
+[functions.trx-orders]
+verify_jwt = false
+
+[functions.trx-trade-in]
+verify_jwt = false
+
+[functions.trx-notifications]
+verify_jwt = false
+
+[functions.trx-chat]
+verify_jwt = false

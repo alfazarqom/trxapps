@@ -1,0 +1,159 @@
+{
+  "version": "6.0",
+  "data_api_version": "3.0",
+  "routing_model": {
+    "ORDER_CONFIRMATION": [
+      "STATUS_SCREEN"
+    ],
+    "STATUS_SCREEN": []
+  },
+  "screens": [
+    {
+      "id": "ORDER_CONFIRMATION",
+      "title": "Confirm Order",
+      "terminal": false,
+      "data": {
+        "order_id": {
+          "type": "string",
+          "__example__": "TRX-20261218-DEMO01"
+        },
+        "customer_name": {
+          "type": "string",
+          "__example__": "Aiman Hakim"
+        },
+        "items_summary": {
+          "type": "string",
+          "__example__": "• iPhone 16 Pro (Desert Titanium · 256GB) x1 — RM 4,999.00"
+        },
+        "fulfillment_label": {
+          "type": "string",
+          "__example__": "Apple TRX Store Pickup (Free)"
+        },
+        "payment_label": {
+          "type": "string",
+          "__example__": "Credit / Debit Card"
+        },
+        "address_summary": {
+          "type": "string",
+          "__example__": "Apple The Exchange TRX · Level G Pickup Counter"
+        },
+        "total_display": {
+          "type": "string",
+          "__example__": "RM 4,899.00"
+        },
+        "expires_at_display": {
+          "type": "string",
+          "__example__": "18 Dec 2026, 21:00 MYT"
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "order_confirmation_form",
+            "children": [
+              {
+                "type": "TextHeading",
+                "text": "Order Confirmation"
+              },
+              {
+                "type": "TextSubheading",
+                "text": "${data.order_id}"
+              },
+              {
+                "type": "TextBody",
+                "markdown": true,
+                "text": "*Customer:* ${data.customer_name}\n*Total:* ${data.total_display}\n*Expires:* ${data.expires_at_display}"
+              },
+              {
+                "type": "TextCaption",
+                "text": "Items Ordered"
+              },
+              {
+                "type": "TextBody",
+                "text": "${data.items_summary}"
+              },
+              {
+                "type": "TextBody",
+                "markdown": true,
+                "text": "*Fulfillment:* ${data.fulfillment_label}\n*Payment:* ${data.payment_label}\n*Location:* ${data.address_summary}"
+              },
+              {
+                "type": "RadioButtonsGroup",
+                "name": "decision",
+                "label": "Your Decision",
+                "required": true,
+                "data-source": [
+                  {
+                    "id": "confirm",
+                    "title": "Confirm Order"
+                  },
+                  {
+                    "id": "reject",
+                    "title": "Reject / Cancel Order"
+                  }
+                ]
+              },
+              {
+                "type": "TextArea",
+                "name": "rejection_note",
+                "label": "Reason / Note (optional)",
+                "required": false,
+                "helper-text": "Fill in if rejecting or adding pickup notes."
+              },
+              {
+                "type": "Footer",
+                "label": "Submit Decision",
+                "on-click-action": {
+                  "name": "data_exchange",
+                  "payload": {
+                    "decision": "${form.decision}",
+                    "rejection_note": "${form.rejection_note}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "STATUS_SCREEN",
+      "title": "Order Status",
+      "terminal": true,
+      "success": true,
+      "data": {
+        "title": {
+          "type": "string",
+          "__example__": "Order Unavailable"
+        },
+        "message": {
+          "type": "string",
+          "__example__": "This order has already been finalized or expired after 6 hours."
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextHeading",
+            "text": "${data.title}"
+          },
+          {
+            "type": "TextBody",
+            "text": "${data.message}"
+          },
+          {
+            "type": "Footer",
+            "label": "Close",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {}
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+-- No mock/demo seed data.
+-- Orders are created exclusively via the create-trx-order Edge Function.

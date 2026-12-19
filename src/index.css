@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+@theme {
+  --color-accent: #1C1C1E;
+  --color-on-accent: #FFFFFF;
+  --color-rose: #E1306C;
+  --color-success: #248A3D;
+  --color-on-success: #0A0A0A;
+
+  --color-light-primary: #0066CC;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #0055B3;
+  --color-light-on-primary-container: #FFFFFF;
+  --color-light-secondary: #6C6C70;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #E5E5EA;
+  --color-light-on-secondary-container: #1C1C1E;
+  --color-light-tertiary: #248A3D;
+  --color-light-on-tertiary: #0A0A0A;
+  --color-light-tertiary-container: #D1F2D9;
+  --color-light-on-tertiary-container: #0A3D17;
+  --color-light-error: #D70015;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFD9DC;
+  --color-light-on-error-container: #7A000C;
+  --color-light-background: #F2F2F7;
+  --color-light-on-background: #1C1C1E;
+  --color-light-surface: #F2F2F7;
+  --color-light-surface-dim: #E5E5EA;
+  --color-light-surface-bright: #FFFFFF;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F2F2F7;
+  --color-light-surface-container: #E5E5EA;
+  --color-light-surface-container-high: #D1D1D6;
+  --color-light-surface-container-highest: #C7C7CC;
+  --color-light-on-surface: #1C1C1E;
+  --color-light-surface-variant: #E5E5EA;
+  --color-light-on-surface-variant: #636366;
+  --color-light-outline: #8E8E93;
+  --color-light-outline-variant: #D1D1D6;
+  --color-light-inverse-surface: #1C1C1E;
+  --color-light-inverse-on-surface: #F2F2F7;
+  --color-light-inverse-primary: #66B2FF;
+
+  --color-dark-primary: #0A84FF;
+  --color-dark-on-primary: #1F1F1F;
+  --color-dark-primary-container: #0055B3;
+  --color-dark-on-primary-container: #FFFFFF;
+  --color-dark-secondary: #AEAEB2;
+  --color-dark-on-secondary: #1C1C1E;
+  --color-dark-secondary-container: #2C2C2E;
+  --color-dark-on-secondary-container: #E5E5EA;
+  --color-dark-tertiary: #30D158;
+  --color-dark-on-tertiary: #003913;
+  --color-dark-tertiary-container: #1E6F34;
+  --color-dark-on-tertiary-container: #D1F2D9;
+  --color-dark-error: #FF453A;
+  --color-dark-on-error: #242424;
+  --color-dark-error-container: #7A000C;
+  --color-dark-on-error-container: #FFD9DC;
+  --color-dark-background: #000000;
+  --color-dark-on-background: #F2F2F7;
+  --color-dark-surface: #1C1C1E;
+  --color-dark-surface-dim: #1C1C1E;
+  --color-dark-surface-bright: #3A3A3C;
+  --color-dark-surface-container-lowest: #1C1C1E;
+  --color-dark-surface-container-low: #2C2C2E;
+  --color-dark-surface-container: #3A3A3C;
+  --color-dark-surface-container-high: #48484A;
+  --color-dark-surface-container-highest: #636366;
+  --color-dark-on-surface: #F2F2F7;
+  --color-dark-surface-variant: #2C2C2E;
+  --color-dark-on-surface-variant: #AEAEB2;
+  --color-dark-outline: #8E8E93;
+  --color-dark-outline-variant: #38383A;
+  --color-dark-inverse-surface: #F2F2F7;
+  --color-dark-inverse-on-surface: #1C1C1E;
+  --color-dark-inverse-primary: #0066CC;
+
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-headline: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-title: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-label: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  html,
+  body {
+    font-family: var(--font-body);
+    background-color: var(--color-light-background);
+    color: var(--color-light-on-surface);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    touch-action: pan-x pan-y;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+  }
+
+  @supports (-webkit-touch-callout: none) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  button,
+  a {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.shadow-card {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.shadow-card-sm {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

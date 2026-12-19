@@ -1,0 +1,546 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apple TRX — Home (Refreshed)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="9c8859cf745f16f1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#1C1C1E',
+        'on-accent': '#FFFFFF',
+        'rose': '#E1306C',
+        'success': '#248A3D',
+        'on-success': '#0A0A0A',
+        'light-primary': '#0066CC',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0055B3',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#6C6C70',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E5E5EA',
+        'light-on-secondary-container': '#1C1C1E',
+        'light-tertiary': '#248A3D',
+        'light-on-tertiary': '#0A0A0A',
+        'light-tertiary-container': '#D1F2D9',
+        'light-on-tertiary-container': '#0A3D17',
+        'light-error': '#D70015',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFD9DC',
+        'light-on-error-container': '#7A000C',
+        'light-background': '#F2F2F7',
+        'light-on-background': '#1C1C1E',
+        'light-surface': '#F2F2F7',
+        'light-surface-dim': '#E5E5EA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F2F7',
+        'light-surface-container': '#E5E5EA',
+        'light-surface-container-high': '#D1D1D6',
+        'light-surface-container-highest': '#C7C7CC',
+        'light-on-surface': '#1C1C1E',
+        'light-surface-variant': '#E5E5EA',
+        'light-on-surface-variant': '#636366',
+        'light-outline': '#8E8E93',
+        'light-outline-variant': '#D1D1D6',
+        'light-inverse-surface': '#1C1C1E',
+        'light-inverse-on-surface': '#F2F2F7',
+        'light-inverse-primary': '#66B2FF',
+        'dark-primary': '#0A84FF',
+        'dark-on-primary': '#1F1F1F',
+        'dark-primary-container': '#0055B3',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#AEAEB2',
+        'dark-on-secondary': '#1C1C1E',
+        'dark-secondary-container': '#2C2C2E',
+        'dark-on-secondary-container': '#E5E5EA',
+        'dark-tertiary': '#30D158',
+        'dark-on-tertiary': '#003913',
+        'dark-tertiary-container': '#1E6F34',
+        'dark-on-tertiary-container': '#D1F2D9',
+        'dark-error': '#FF453A',
+        'dark-on-error': '#242424',
+        'dark-error-container': '#7A000C',
+        'dark-on-error-container': '#FFD9DC',
+        'dark-background': '#000000',
+        'dark-on-background': '#F2F2F7',
+        'dark-surface': '#1C1C1E',
+        'dark-surface-dim': '#1C1C1E',
+        'dark-surface-bright': '#3A3A3C',
+        'dark-surface-container-lowest': '#1C1C1E',
+        'dark-surface-container-low': '#2C2C2E',
+        'dark-surface-container': '#3A3A3C',
+        'dark-surface-container-high': '#48484A',
+        'dark-surface-container-highest': '#636366',
+        'dark-on-surface': '#F2F2F7',
+        'dark-surface-variant': '#2C2C2E',
+        'dark-on-surface-variant': '#AEAEB2',
+        'dark-outline': '#8E8E93',
+        'dark-outline-variant': '#38383A',
+        'dark-inverse-surface': '#F2F2F7',
+        'dark-inverse-on-surface': '#1C1C1E',
+        'dark-inverse-primary': '#0066CC',
+      },
+      borderRadius: {
+        'sm': '10px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Plus Jakarta Sans"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '41px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '25px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '-0.05px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+        'banner': '600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'banner': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'banner': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-surface font-body antialiased">
+
+  <div class="max-w-[390px] mx-auto h-screen overflow-hidden flex flex-col bg-light-background text-light-on-surface">
+
+    <!-- Sticky Header -->
+    <header class="shrink-0 sticky top-0 z-30 flex items-center justify-between px-page-margin py-gutter-md bg-light-surface border-b border-light-outline-variant">
+      <a href="#home" class="inline-flex items-center gap-gutter-sm min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAgFjBqPum1DCWyLJ1R710cEY9QK7EzOw0jKd_COEX4pLrRlRflqwSysgIWEoJTxKznIMB9VvWmBu6UBe7fA9-13e3E9n1cPdONy_qkRqaXQ3ctx-p7trZRJ3NPb9Sd7fTjUlg70cbPWKqnXJiYIgnJnUYUeTouhFdnUx7dE-mXBcUXJ-53C3aiWce2-Np1ak_gv-eo8Mo6eTymplmOGNuHzs2Mt_NNWDgH9CqfjrEJD9rw_0SMLj18ZBEpp6iqOw" alt="Apple TRX logo" class="w-6 h-6 object-contain shrink-0" data-stitch-original-src="d8fbbd03c68d48fa===../../images/logo_trx_transparent.png">
+        <span class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Apple TRX</span>
+      </a>
+      <div class="flex items-center gap-gutter-xs">
+        <a href="../notifications/NotificationsPage.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Notifications" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+        </a>
+        <a href="../cart/CartPages.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Shopping bag" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_bag</span>
+        </a>
+        <a href="../profile/ProfilePage.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Profile" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 min-h-0 overflow-y-auto pb-8 flex flex-col gap-gutter-xl">
+
+      <!-- 1. Hero Banner Carousel -->
+      <section id="hero-carousel" aria-label="Featured Apple TRX campaigns" aria-roledescription="carousel" data-component-id="carousel-default" data-component-type="carousel" data-component-variant="default" class="relative w-full aspect-video overflow-hidden rounded-b-xl bg-accent">
+        <div aria-live="polite" class="w-full h-full">
+          <!-- Slide 1 -->
+          <div data-carousel-slide role="group" aria-roledescription="slide" aria-label="1 of 3" class="relative w-full h-full">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAudvaAx-KkmhTN5qAxq8ATNhQiaajgQf5Mifj-xGbakz31DoPSL328Hea2i8dSPYfARZe5yRyv6uv7Lo0N95BRlHRsJ54lY66yYBEIL50v_dHYCKmdjHXIFi55boOfFWUXTgXeb2iBsCjGUjqoZjP1nQqAqN_9NgmdA8vDwu5qGuCyyLpW6h_DiZxjPaqkZtt-Ed2PULC2ysgafXRAY3UjhFnpP-HpDqwclPpFlS_kLUfoA3uWhN8gpTw" alt="iPhone 16 Pro in Desert Titanium" class="w-full h-full object-cover" data-stitch-original-src="61b3c60fc21e1390===../../images/hero_trx_iphone.jpg">
+            <div class="absolute inset-0 bg-gradient-to-t from-accent/90 via-accent/40 to-transparent flex flex-col justify-end p-gutter-lg pr-20">
+              <span class="font-label text-label-sm text-on-accent/85" data-design-text-token="label-sm">The Exchange TRX</span>
+              <h1 class="font-headline text-headline-lg-mobile text-on-accent text-balance" data-design-text-token="headline-lg-mobile">iPhone 16 Pro</h1>
+              <p class="font-body text-body-sm text-on-accent/90 text-pretty" data-design-text-token="body-sm">Grade 5 titanium. Built for Apple Intelligence.</p>
+            </div>
+          </div>
+
+          <!-- Slide 2 -->
+          <div data-carousel-slide role="group" aria-roledescription="slide" aria-label="2 of 3" hidden class="relative w-full h-full">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrD-YxzbxKUkkIiGRFp3pxYt_0o43jp2aDFK7gAKHe_zYjTQHXvDM9OK5WBj42YM4JR2qAemjAdWk1WwzNpPjfdnWpw7X2qTMoEXTlu4L09NPJJOIQKm8C7HTG6BKmJXEWwvQFjSA1iPsfFQARk78G74ulNdKjmx-rGT-m3SA8Ar6hvlJMACzODkYZDcD2mlM0hq0707wMwhKhb24nedncJZfriQFGuePkfPucI7j5uiC08qW72JCUqYWBk" alt="MacBook Pro in Space Black" class="w-full h-full object-cover" data-stitch-original-src="a2d0291ebde4ea56===../../images/hero_trx_macbook.jpg">
+            <div class="absolute inset-0 bg-gradient-to-t from-accent/90 via-accent/40 to-transparent flex flex-col justify-end p-gutter-lg pr-20">
+              <span class="font-label text-label-sm text-on-accent/85" data-design-text-token="label-sm">New Arrival</span>
+              <h2 class="font-headline text-headline-lg-mobile text-on-accent text-balance" data-design-text-token="headline-lg-mobile">MacBook Pro M4</h2>
+              <p class="font-body text-body-sm text-on-accent/90 text-pretty" data-design-text-token="body-sm">Up to 24 hours of battery life. Ready in store.</p>
+            </div>
+          </div>
+
+          <!-- Slide 3 -->
+          <div data-carousel-slide role="group" aria-roledescription="slide" aria-label="3 of 3" hidden class="relative w-full h-full">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAZ78_ib3RXYHSPgUrxLLeHcN6caNJ8BTUuoM3_mpBY4d_C5vGpIH7-5yqj5yRPh8mlOcDrsLo3udQYTBcpYa4L6uk4HM1Rcvl4cSVs4y2vRFXNMJrurKJx2ZCK6X862jSfRr6fTS6F-uG21L92SNVFm40XOenw2R03z8jcDHzsjPj3xezoX9kT5E2XFjQltdERg2anSipjXOQO-nCkerVPHji2rAP5qbNhOuNmNMUkocziApB46TKuEg" alt="Apple The Exchange TRX store interior" class="w-full h-full object-cover" data-stitch-original-src="c1e8ad0976f217bf===../../images/hero_trx_store.jpg">
+            <div class="absolute inset-0 bg-gradient-to-t from-accent/90 via-accent/40 to-transparent flex flex-col justify-end p-gutter-lg pr-20">
+              <span class="font-label text-label-sm text-on-accent/85" data-design-text-token="label-sm">Floor 1 · L1.40</span>
+              <h2 class="font-headline text-headline-lg-mobile text-on-accent text-balance" data-design-text-token="headline-lg-mobile">Visit Apple TRX</h2>
+              <p class="font-body text-body-sm text-on-accent/90 text-pretty" data-design-text-token="body-sm">In-store pick-up or daily home delivery.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prev / Next Controls -->
+        <div class="absolute inset-x-2 top-1/2 -translate-y-1/2 flex items-center justify-between pointer-events-none">
+          <button id="carousel-prev" type="button" aria-label="Previous slide" class="pointer-events-auto inline-flex items-center justify-center w-11 h-11 rounded-full bg-accent/55 text-on-accent hover:bg-accent/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
+          </button>
+          <button id="carousel-next" type="button" aria-label="Next slide" class="pointer-events-auto inline-flex items-center justify-center w-11 h-11 rounded-full bg-accent/55 text-on-accent hover:bg-accent/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+
+        <!-- Indicators -->
+        <div role="group" aria-label="Slide controls" class="absolute bottom-3 right-4 flex items-center gap-gutter-xs">
+          <button data-carousel-dot="0" type="button" aria-label="Slide 1" aria-current="true" class="w-5 h-1.5 rounded-full bg-on-accent transition-opacity duration-state-change"></button>
+          <button data-carousel-dot="1" type="button" aria-label="Slide 2" aria-current="false" class="w-1.5 h-1.5 rounded-full bg-on-accent/45 transition-opacity duration-state-change"></button>
+          <button data-carousel-dot="2" type="button" aria-label="Slide 3" aria-current="false" class="w-1.5 h-1.5 rounded-full bg-on-accent/45 transition-opacity duration-state-change"></button>
+        </div>
+      </section>
+
+      <!-- 2. Search Shortcut & Category Grid -->
+      <section aria-label="Search and categories" class="px-page-margin flex flex-col gap-gutter-md">
+        <a href="../shop/ShopPage.html" class="min-h-[44px] px-gutter-md py-2.5 rounded-full bg-light-surface-container-lowest shadow-[0_1px_2px_rgba(0,0,0,0.06)] flex items-center gap-gutter-sm text-light-on-surface-variant hover:bg-light-surface-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+          <span class="font-body text-body-md" data-design-text-token="body-md">Search iPhone, Mac, AirPods...</span>
+        </a>
+
+        <div class="grid grid-cols-4 gap-gutter-sm">
+          <a href="../shop/ShopPage.html" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="min-h-[72px] flex flex-col items-center justify-center gap-gutter-xs p-gutter-sm rounded-md bg-light-surface-container-lowest shadow-[0_1px_2px_rgba(0,0,0,0.06)] hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[22px] text-light-on-surface" aria-hidden="true">smartphone</span>
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">iPhone</span>
+          </a>
+          <a href="../shop/ShopPage.html" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="min-h-[72px] flex flex-col items-center justify-center gap-gutter-xs p-gutter-sm rounded-md bg-light-surface-container-lowest shadow-[0_1px_2px_rgba(0,0,0,0.06)] hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[22px] text-light-on-surface" aria-hidden="true">laptop_mac</span>
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Mac</span>
+          </a>
+          <a href="../shop/ShopPage.html" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="min-h-[72px] flex flex-col items-center justify-center gap-gutter-xs p-gutter-sm rounded-md bg-light-surface-container-lowest shadow-[0_1px_2px_rgba(0,0,0,0.06)] hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[22px] text-light-on-surface" aria-hidden="true">headphones</span>
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Audio</span>
+          </a>
+          <a href="../shop/ShopPage.html" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="min-h-[72px] flex flex-col items-center justify-center gap-gutter-xs p-gutter-sm rounded-md bg-light-surface-container-lowest shadow-[0_1px_2px_rgba(0,0,0,0.06)] hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[22px] text-light-on-surface" aria-hidden="true">watch</span>
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Watch</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 3. Flash Sale (Product Carousel) -->
+      <section aria-labelledby="heading-flash-sale" class="py-gutter-xl bg-dark-background text-dark-on-surface flex flex-col gap-gutter-md">
+        <div class="px-page-margin flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <h2 id="heading-flash-sale" class="font-title text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Flash Sale</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-dark-error-container text-dark-on-error-container font-label text-label-sm" data-design-text-token="label-sm">Limited</span>
+          </div>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Ends 23:59</span>
+        </div>
+
+        <div class="flex gap-gutter-sm overflow-x-auto no-scrollbar px-page-margin pb-1 snap-x">
+          <a href="../product-detail/ProductDetailPages.html" data-component-id="card-flash-sale" data-component-type="card" data-component-variant="interactive" class="w-28 shrink-0 snap-start flex flex-col overflow-hidden rounded-t-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">
+            <div class="aspect-square w-full overflow-hidden bg-light-surface-container-low rounded-t-lg">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBAkA-2R9USlT7ySU08tZNeH80g5rxSf2LLTPSjiSvNDi9eHMmm9wxsAwgfYeoR5QxrkZKlxSb5N5zSqdyXFddasAug_I_pEdg_Xmu6_jage41ImKGvUQXFiF_7jq8AWInO89kTfGWW1Ph7l42gfy3NRUHPyMhrjIaP2hu6V_5zEkO9VizMo0gt6I5Rkl_d0Y_TvWRw0epUIasA9999jXSzZbxRnz-KdnZ8hFzsaFqHBYC4dwLZkl-DdSVfPwU" alt="AirPods Pro 2 with USB-C case" class="w-full h-full object-cover" data-stitch-original-src="20fe5206123cb5ba===../../images/prod_airpods_pro_2.jpg">
+            </div>
+            <div class="min-w-0 flex-1 flex flex-col justify-between gap-gutter-xs pt-gutter-sm">
+              <h3 class="truncate font-title text-title-sm text-dark-on-surface" data-design-text-token="title-sm">AirPods Pro 2</h3>
+              <p class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm"><span class="text-[0.72em] font-medium">RM</span> 949</p>
+            </div>
+          </a>
+
+          <a href="../product-detail/ProductDetailPages.html" data-component-id="card-flash-sale" data-component-type="card" data-component-variant="interactive" class="w-28 shrink-0 snap-start flex flex-col overflow-hidden rounded-t-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">
+            <div class="aspect-square w-full overflow-hidden bg-light-surface-container-low rounded-t-lg">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCRWXsD0k5ivK6vFR73uR_usF5tJpl5ucVOvEp0hm927Skf--6FKorHKsKLq33EH6VvAFORHOn0z_Pc9GxwIdvjPqTwSbS6dEg_z8w4Y92V5axm3SGfAZ9Argow-k4OnG6OM2orYCClmAX1yl0YbLbsAuoobhKn0mKozL-dtMsD_mdFgCdH9Wb-CuYiNOaF6LOyhG9739AiAVK76ly9aEB7puXEswITPUlBeIVX7m8Coon9cdktw7jWcD8qn9xo" alt="Apple Watch Series 10 Jet Black" class="w-full h-full object-cover" data-stitch-original-src="e0ba5c7ae2a5c8b6===../../images/prod_watch_series_10.jpg">
+            </div>
+            <div class="min-w-0 flex-1 flex flex-col justify-between gap-gutter-xs pt-gutter-sm">
+              <h3 class="truncate font-title text-title-sm text-dark-on-surface" data-design-text-token="title-sm">Watch Series 10</h3>
+              <p class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm"><span class="text-[0.72em] font-medium">RM</span> 1,799</p>
+            </div>
+          </a>
+
+          <a href="../product-detail/ProductDetailPages.html" data-component-id="card-flash-sale" data-component-type="card" data-component-variant="interactive" class="w-28 shrink-0 snap-start flex flex-col overflow-hidden rounded-t-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">
+            <div class="aspect-square w-full overflow-hidden bg-light-surface-container-low rounded-t-lg">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkL1eCEV_r0m__8605sbE131mvCYmtTobhyiKRWTmvB53P1h-qH6io5UOWAV6cSL2xBoJydaKb763AOJrmAcZIlzMgQlFYdjXTitnpjrbnasc6N4EAiN7rBRPeIZFK3bpBisRe49Gcpk1Rs1TD6VdlkL32Ww6CiW18dremhzD8UyOs6ZDYSiQLY1rrNsBjxPBhxbGW255oeNQcWalmLwoNxJCyJ62OE3diaD-tUCG3ZwzKBDTnzsQZiGE" alt="AirPods Max Midnight" class="w-full h-full object-cover" data-stitch-original-src="032dbe457767d6a7===../../images/prod_airpods_max.jpg">
+            </div>
+            <div class="min-w-0 flex-1 flex flex-col justify-between gap-gutter-xs pt-gutter-sm">
+              <h3 class="truncate font-title text-title-sm text-dark-on-surface" data-design-text-token="title-sm">AirPods Max</h3>
+              <p class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm"><span class="text-[0.72em] font-medium">RM</span> 2,299</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- 4. Trade-in Promotion (Promo Banner) -->
+      <section aria-labelledby="heading-trade-in" class="px-page-margin">
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
+          <header class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-tertiary-container" data-design-text-token="label-sm">Apple Trade In</span>
+            <h2 id="heading-trade-in" class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Upgrade at The Exchange TRX</h2>
+          </header>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Get up to RM 3,450 in instant credit toward a new iPhone when you trade in an eligible device in store.
+          </p>
+          <footer class="flex items-center">
+            <a href="../shop/ShopPage.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Estimate Trade-In</span>
+            </a>
+          </footer>
+        </article>
+      </section>
+
+      <!-- 5. Popular at TRX (Product Grid) -->
+      <section aria-labelledby="heading-popular" class="px-page-margin flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 id="heading-popular" class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Popular at TRX</h2>
+          <a href="../shop/ShopPage.html" class="font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">See All</a>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+          <a href="../product-detail/ProductDetailPages.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full flex flex-col overflow-hidden rounded-t-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+            <div class="aspect-square w-full overflow-hidden bg-light-surface-container-low rounded-t-lg">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCcQBn-_KnzYDPrA7Q2KcgzLtcVedU2aNfsp7w7DfRRv-hGfMsQ3gavnr0bfcTTM5GWA1Ema22Lbx-NWUzeIg9wKokssfY9SlsoCHEnuNOgzwVYCfvzjpWERQp71Gwy6ISMrhdaGGWiwFUNJWRa9T7GyrIJe480RbzWV0gaj1W4y6477fFKMdpqegY3zCggVQI88BgakTtazIF7orMWQisnBiYTfZAMkrBrWn9X_7yx6VbCe5ct4o0e9_iFvw" alt="iPhone 16 Pro Desert Titanium" class="w-full h-full object-cover" data-stitch-original-src="94c56be7b6558441===../../images/prod_iphone_16_pro.jpg">
+            </div>
+            <div class="min-w-0 flex-1 flex flex-col justify-between gap-gutter-xs pt-gutter-sm">
+              <h3 class="truncate font-title text-title-md text-light-on-surface" data-design-text-token="title-md">iPhone 16 Pro</h3>
+              <p class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md"><span class="text-[0.72em] font-medium">RM</span> 4,999</p>
+            </div>
+          </a>
+
+          <a href="../product-detail/ProductDetailPages.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full flex flex-col overflow-hidden rounded-t-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+            <div class="aspect-square w-full overflow-hidden bg-light-surface-container-low rounded-t-lg">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC5ggb-caBdx43_uOeiLGU8O0byHP2-tLUhdojG4-P63jC0-HV2eLNqKLT0FYJNhGJvTcxfrCsHDLFqfyM5v04B-6XzYIZSeUNcYBQhBneJwrS2yxu2p1NBgzzIZqsvTCg4EWmL83WBS3kQ-x4mJjJP2AN3bz6a4w6MNXFYvVepwXDRw65r936UJ5-Y7H8zAZb0C4q1L2NTM0AhtdEjDefSRlkPzWLsG3f_Pcnq1ddsfznKffl8XqhGXLwjjtR7" alt="MacBook Air 13-inch M3 Midnight" class="w-full h-full object-cover" data-stitch-original-src="2448fe8402935bf1===../../images/prod_macbook_air_m3.jpg">
+            </div>
+            <div class="min-w-0 flex-1 flex flex-col justify-between gap-gutter-xs pt-gutter-sm">
+              <h3 class="truncate font-title text-title-md text-light-on-surface" data-design-text-token="title-md">MacBook Air 13&#34;</h3>
+              <p class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md"><span class="text-[0.72em] font-medium">RM</span> 5,199</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- 6. New Arrivals (Product Carousel) -->
+      <section aria-labelledby="heading-new-arrivals" class="flex flex-col gap-gutter-md">
+        <div class="px-page-margin flex items-center justify-between">
+          <h2 id="heading-new-arrivals" class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">New Arrivals</h2>
+          <a href="../shop/ShopPage.html" class="font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">See All</a>
+        </div>
+
+        <div class="flex gap-gutter-md overflow-x-auto no-scrollbar px-page-margin pb-1 snap-x">
+          <a href="../product-detail/ProductDetailPages.html" data-component-id="card-carousel" data-component-type="card" data-component-variant="interactive" class="w-40 shrink-0 snap-start flex flex-col overflow-hidden rounded-t-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+            <div class="aspect-square w-full overflow-hidden bg-light-surface-container-low rounded-t-lg">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBWUU-ygM0_y73gzgcG2AZoGnoRwsOCZ4iaQjkc68ctRDwBXhlLZd9w9Fvd7QE2azmuyTc9I-NLI_5gJH1KdUh78XLulzS74wn8V-UdrWdCsEyY8fvcMEHK6YnvHwu4FXHIokIY62Tjt6ruJOkZZg4I04ajdLK2Hgskmc_KZ-dxF6KVRWXi1eVlepd1Ol2jO4bbTHgyOySApXNGlFSZX-RHrX1oKNEwdLTj2xE_zg7c2n1PbZTdZij3N38" alt="iPad Pro M4 11-inch Space Black" class="w-full h-full object-cover" data-stitch-original-src="f287e5d4e996b162===../../images/prod_ipad_pro_m4.jpg">
+            </div>
+            <div class="min-w-0 flex-1 flex flex-col justify-between gap-gutter-xs pt-gutter-sm">
+              <h3 class="truncate font-title text-title-md text-light-on-surface" data-design-text-token="title-md">iPad Pro M4</h3>
+              <p class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md"><span class="text-[0.72em] font-medium">RM</span> 4,899</p>
+            </div>
+          </a>
+
+          <a href="../product-detail/ProductDetailPages.html" data-component-id="card-carousel" data-component-type="card" data-component-variant="interactive" class="w-40 shrink-0 snap-start flex flex-col overflow-hidden rounded-t-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+            <div class="aspect-square w-full overflow-hidden bg-light-surface-container-low rounded-t-lg">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkL1eCEV_r0m__8605sbE131mvCYmtTobhyiKRWTmvB53P1h-qH6io5UOWAV6cSL2xBoJydaKb763AOJrmAcZIlzMgQlFYdjXTitnpjrbnasc6N4EAiN7rBRPeIZFK3bpBisRe49Gcpk1Rs1TD6VdlkL32Ww6CiW18dremhzD8UyOs6ZDYSiQLY1rrNsBjxPBhxbGW255oeNQcWalmLwoNxJCyJ62OE3diaD-tUCG3ZwzKBDTnzsQZiGE" alt="AirPods Max with USB-C" class="w-full h-full object-cover" data-stitch-original-src="032dbe457767d6a7===../../images/prod_airpods_max.jpg">
+            </div>
+            <div class="min-w-0 flex-1 flex flex-col justify-between gap-gutter-xs pt-gutter-sm">
+              <h3 class="truncate font-title text-title-md text-light-on-surface" data-design-text-token="title-md">AirPods Max</h3>
+              <p class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md"><span class="text-[0.72em] font-medium">RM</span> 2,499</p>
+            </div>
+          </a>
+
+          <a href="../product-detail/ProductDetailPages.html" data-component-id="card-carousel" data-component-type="card" data-component-variant="interactive" class="w-40 shrink-0 snap-start flex flex-col overflow-hidden rounded-t-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+            <div class="aspect-square w-full overflow-hidden bg-light-surface-container-low rounded-t-lg">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCRWXsD0k5ivK6vFR73uR_usF5tJpl5ucVOvEp0hm927Skf--6FKorHKsKLq33EH6VvAFORHOn0z_Pc9GxwIdvjPqTwSbS6dEg_z8w4Y92V5axm3SGfAZ9Argow-k4OnG6OM2orYCClmAX1yl0YbLbsAuoobhKn0mKozL-dtMsD_mdFgCdH9Wb-CuYiNOaF6LOyhG9739AiAVK76ly9aEB7puXEswITPUlBeIVX7m8Coon9cdktw7jWcD8qn9xo" alt="Apple Watch Series 10" class="w-full h-full object-cover" data-stitch-original-src="e0ba5c7ae2a5c8b6===../../images/prod_watch_series_10.jpg">
+            </div>
+            <div class="min-w-0 flex-1 flex flex-col justify-between gap-gutter-xs pt-gutter-sm">
+              <h3 class="truncate font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Watch Series 10</h3>
+              <p class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md"><span class="text-[0.72em] font-medium">RM</span> 1,799</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- 7. Picked for You (Product Grid) -->
+      <section aria-labelledby="heading-picked" class="px-page-margin flex flex-col gap-gutter-md">
+        <h2 id="heading-picked" class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Picked for You</h2>
+        <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+          <a href="../product-detail/ProductDetailPages.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full flex flex-col overflow-hidden rounded-t-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+            <div class="aspect-square w-full overflow-hidden bg-light-surface-container-low rounded-t-lg">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBAkA-2R9USlT7ySU08tZNeH80g5rxSf2LLTPSjiSvNDi9eHMmm9wxsAwgfYeoR5QxrkZKlxSb5N5zSqdyXFddasAug_I_pEdg_Xmu6_jage41ImKGvUQXFiF_7jq8AWInO89kTfGWW1Ph7l42gfy3NRUHPyMhrjIaP2hu6V_5zEkO9VizMo0gt6I5Rkl_d0Y_TvWRw0epUIasA9999jXSzZbxRnz-KdnZ8hFzsaFqHBYC4dwLZkl-DdSVfPwU" alt="AirPods Pro 2" class="w-full h-full object-cover" data-stitch-original-src="20fe5206123cb5ba===../../images/prod_airpods_pro_2.jpg">
+            </div>
+            <div class="min-w-0 flex-1 flex flex-col justify-between gap-gutter-xs pt-gutter-sm">
+              <h3 class="truncate font-title text-title-md text-light-on-surface" data-design-text-token="title-md">AirPods Pro 2</h3>
+              <p class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md"><span class="text-[0.72em] font-medium">RM</span> 1,099</p>
+            </div>
+          </a>
+
+          <a href="../product-detail/ProductDetailPages.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full flex flex-col overflow-hidden rounded-t-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+            <div class="aspect-square w-full overflow-hidden bg-light-surface-container-low rounded-t-lg">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBWUU-ygM0_y73gzgcG2AZoGnoRwsOCZ4iaQjkc68ctRDwBXhlLZd9w9Fvd7QE2azmuyTc9I-NLI_5gJH1KdUh78XLulzS74wn8V-UdrWdCsEyY8fvcMEHK6YnvHwu4FXHIokIY62Tjt6ruJOkZZg4I04ajdLK2Hgskmc_KZ-dxF6KVRWXi1eVlepd1Ol2jO4bbTHgyOySApXNGlFSZX-RHrX1oKNEwdLTj2xE_zg7c2n1PbZTdZij3N38" alt="iPad Pro M4" class="w-full h-full object-cover" data-stitch-original-src="f287e5d4e996b162===../../images/prod_ipad_pro_m4.jpg">
+            </div>
+            <div class="min-w-0 flex-1 flex flex-col justify-between gap-gutter-xs pt-gutter-sm">
+              <h3 class="truncate font-title text-title-md text-light-on-surface" data-design-text-token="title-md">iPad Pro M4</h3>
+              <p class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md"><span class="text-[0.72em] font-medium">RM</span> 4,899</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- 8. Modern Store Footer -->
+      <footer class="mt-gutter-sm px-page-margin py-gutter-xl bg-dark-background text-dark-on-surface flex flex-col gap-gutter-lg">
+        <div class="flex items-start gap-gutter-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAgFjBqPum1DCWyLJ1R710cEY9QK7EzOw0jKd_COEX4pLrRlRflqwSysgIWEoJTxKznIMB9VvWmBu6UBe7fA9-13e3E9n1cPdONy_qkRqaXQ3ctx-p7trZRJ3NPb9Sd7fTjUlg70cbPWKqnXJiYIgnJnUYUeTouhFdnUx7dE-mXBcUXJ-53C3aiWce2-Np1ak_gv-eo8Mo6eTymplmOGNuHzs2Mt_NNWDgH9CqfjrEJD9rw_0SMLj18ZBEpp6iqOw" alt="Apple Store Malaysia logo" class="w-8 h-8 object-contain shrink-0 brightness-0 invert" data-stitch-original-src="d8fbbd03c68d48fa===../../images/logo_trx_transparent.png">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Apple Store Malaysia</span>
+            <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+              Your trusted destination for Apple accessories.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-x-gutter-md gap-y-gutter-lg py-gutter-lg border-y border-dark-outline-variant">
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-title text-title-sm text-dark-on-surface" data-design-text-token="title-sm">Customer Service</h3>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li><a href="../live-chat/LivechatPages.html" class="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-sm">Contact Us</a></li>
+              <li><a href="../customer-service/CustomerServicePage.html#faq" class="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-sm">FAQ</a></li>
+              <li><a href="../customer-service/CustomerServicePage.html#shipping-policy" class="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-sm">Shipping Policy</a></li>
+              <li><a href="../customer-service/CustomerServicePage.html#returns-refunds" class="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-sm">Returns &amp; Refunds</a></li>
+              <li><a href="../customer-service/CustomerServicePage.html#warranty-policy" class="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-sm">Warranty Policy</a></li>
+            </ul>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-title text-title-sm text-dark-on-surface" data-design-text-token="title-sm">Legal</h3>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li><a href="../legal/LegalPage.html#privacy-policy" class="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-sm">Privacy Policy</a></li>
+              <li><a href="../legal/LegalPage.html#terms-conditions" class="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-sm">Terms &amp; Conditions</a></li>
+              <li><a href="../legal/LegalPage.html#cookie-policy" class="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-sm">Cookie Policy</a></li>
+              <li><a href="../legal/LegalPage.html#disclaimer" class="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-sm">Disclaimer</a></li>
+            </ul>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-title text-title-sm text-dark-on-surface" data-design-text-token="title-sm">Company</h3>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li><a href="../about/AboutPage.html#about-us" class="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-sm">About Us</a></li>
+              <li><a href="../about/AboutPage.html#business-info" class="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-sm">Business Information</a></li>
+              <li><a href="../about/AboutPage.html#contact-info" class="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-sm">Contact Information</a></li>
+            </ul>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-title text-title-sm text-dark-on-surface" data-design-text-token="title-sm">Payment &amp; Security</h3>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li><a href="../payment-security/PaymentSecurityPage.html#payment-methods" class="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-sm">Payment Methods</a></li>
+              <li><a href="../payment-security/PaymentSecurityPage.html#secure-checkout" class="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-sm">Secure Checkout</a></li>
+              <li><a href="../payment-security/PaymentSecurityPage.html#refund-info" class="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-sm">Refund Information</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">© 2026 Apple Store Malaysia. All Rights Reserved.</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Malaysia · MYR (RM)</span>
+        </div>
+      </footer>
+
+    </main>
+
+    <!-- Sticky Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="shrink-0 sticky bottom-0 z-30 flex items-center justify-around px-page-margin py-gutter-xs bg-light-surface border-t border-light-outline-variant">
+      <a href="#home" aria-current="page" class="min-h-[44px] min-w-[64px] flex flex-col items-center justify-center gap-gutter-xs text-light-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-sm">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+      </a>
+      <a href="../shop/ShopPage.html" class="min-h-[44px] min-w-[64px] flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-sm transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">storefront</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Shop</span>
+      </a>
+      <a href="../live-chat/LivechatPages.html" class="min-h-[44px] min-w-[64px] flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-sm transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chat</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Live Chat</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('[data-carousel-slide]'));
+      const dots = Array.from(document.querySelectorAll('[data-carousel-dot]'));
+      const prevBtn = document.getElementById('carousel-prev');
+      const nextBtn = document.getElementById('carousel-next');
+      if (!slides.length) return;
+
+      let current = 0;
+      const showSlide = (index) => {
+        current = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => {
+          slide.hidden = i !== current;
+        });
+        dots.forEach((dot, i) => {
+          const active = i === current;
+          dot.setAttribute('aria-current', active ? 'true' : 'false');
+          dot.classList.toggle('w-5', active);
+          dot.classList.toggle('w-1.5', !active);
+          dot.classList.toggle('bg-on-accent', active);
+          dot.classList.toggle('bg-on-accent/45', !active);
+        });
+      };
+
+      if (prevBtn) prevBtn.addEventListener('click', () => showSlide(current - 1));
+      if (nextBtn) nextBtn.addEventListener('click', () => showSlide(current + 1));
+      dots.forEach((dot, i) => dot.addEventListener('click', () => showSlide(i)));
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!prefersReducedMotion) {
+        setInterval(() => showSlide(current + 1), 5000);
+      }
+    })();
+  </script>
+
+
+</body></html>
