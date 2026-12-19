@@ -1,8 +1,8 @@
 import { getEffectivePrice } from './products';
 import type { BagItem, PaymentMethodId, ShippingAddress, ShippingMethodId } from '../types';
+import { SUPABASE_PUBLISHED_KEY, SUPABASE_URL } from './supabase';
 
-export const SUPABASE_URL = 'https://yygxrqgqkyngibusdhhz.supabase.co';
-export const SUPABASE_PUBLISHED_KEY = 'sb_publishable_bUL80dyV1rQ9s-LzSsXEuA_uaeGK0AI';
+export { SUPABASE_PUBLISHED_KEY, SUPABASE_URL } from './supabase';
 
 export interface CreateOrderRequest {
   items: BagItem[];
@@ -84,7 +84,6 @@ export async function createTrxOrder(
     headers: {
       'Content-Type': 'application/json',
       apikey: SUPABASE_PUBLISHED_KEY,
-      Authorization: `Bearer ${SUPABASE_PUBLISHED_KEY}`,
     },
     body: JSON.stringify(payload),
   });
