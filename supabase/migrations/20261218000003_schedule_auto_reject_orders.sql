@@ -2,16 +2,13 @@
 -- Migration: 20261218000003_schedule_auto_reject_orders.sql
 -- Purpose  : Automatically reject pending orders after 6 hours using pg_cron.
 --
--- Note: In Supabase Dashboard, ensure pg_cron is enabled under
---       Database > Extensions > pg_cron before running in production.
---       For WhatsApp notifications on auto-rejection, optionally enable pg_net
---       and Supabase Vault using the commented snippet at the bottom.
+-- Prerequisite: pg_cron must already be enabled in the Supabase project.
+-- Supabase-managed extension setup and internal cron ACLs are intentionally
+-- not modified here; manage the extension through Supabase Dashboard.
+--
+-- For optional WhatsApp notifications, pg_net and Supabase Vault can be
+-- configured separately using the commented snippet at the bottom.
 -- ============================================================================
-
-create extension if not exists pg_cron with schema pg_catalog;
-
-grant usage on schema cron to postgres;
-grant all privileges on all tables in schema cron to postgres;
 
 -- Replace any existing job cleanly so this migration is idempotent.
 do $$
