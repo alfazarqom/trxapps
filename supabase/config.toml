@@ -29,6 +29,9 @@ enabled = true
 policy = "oneshot"
 inspector_port = 8083
 
+[functions.trxapps-products]
+verify_jwt = false
+
 [functions.trxapps-create-order]
 verify_jwt = false
 

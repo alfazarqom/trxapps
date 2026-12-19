@@ -1,18 +1,20 @@
 # Apple TRX — Supabase Backend & Business Logic Production Setup (`trxapps`)
 
-Folder `/supabase` ini berisi seluruh **business logic backend production** untuk Apple The Exchange TRX di atas **Supabase (PostgreSQL RPC, RLS ketat, `pg_cron`, dan Edge Functions)** dengan prefix **`trxapps`** untuk seluruh objek database (`trxapps_*`) dan Edge Function (`trxapps-*`), serta integrasi resmi **Meta WhatsApp Cloud API (v23.0 / Flows JSON v6.0)**.
+Folder `/supabase` ini berisi seluruh **business logic backend production** untuk Apple The Exchange TRX di atas **Supabase (PostgreSQL RPC, RLS ketat, `pg_cron`, dan Edge Functions)** dengan prefix **`trxapps`** untuk seluruh objek database (`trxapps_*`) dan Edge Function (`trxapps-*`), serta integrasi resmi **Meta WhatsApp Cloud API (v23.0 / Flows JSON v7.2 / Data API v3.0)**.
 
 ## Ringkasan Business Logic Backend
 
-1. **Checkout & Pesanan Atomik (`trxapps-create-order` + `trxapps_create_order_atomic`)**
-   - Verifikasi harga & stok **server-side** ke katalog live (`trx-products`), termasuk pencegahan manipulasi harga dan split-line overselling.
+1. **Katalog Produk & Checkout Atomik (`trxapps-products`, `trxapps-create-order` + `trxapps_create_order_atomic`)**
+   - `trxapps-products`: endpoint katalog live (`public.trxapps_products` & `public.trxapps_product_variants`) yang cocok persis dengan kontrak `src/api/products.ts`.
+   - Verifikasi harga & stok **server-side** ke katalog live (`trxapps-products` / override `TRX_PRODUCTS_URL`), termasuk pencegahan manipulasi harga dan split-line overselling.
    - Mendukung `Idempotency-Key` agar klik ganda atau retry jaringan tidak membuat pesanan duplikat.
    - Seluruh aturan biaya pengiriman (`pickup`, `dhl`, `poslaju`), diskon toko, dan masa berlaku 6 jam dibaca dari tabel `public.trxapps_store_settings`.
    - Mendukung validasi kode promo (`public.trxapps_promo_codes`) dan pemotongan saldo trade-in pelanggan login secara atomik (`FOR UPDATE`).
    - Menghasilkan `access_token` sekali pakai (disimpan hanya sebagai hash SHA-256) agar pembeli tamu tetap bisa memantau status pesanannya sendiri secara aman.
 
 2. **Siklus Hidup Pesanan & Auto-Reject 6 Jam (`trxapps-whatsapp-webhook`, `trxapps-whatsapp-flow-endpoint`, `trxapps-auto-reject-expired-orders`)**
-   - Webhook Meta memverifikasi signature `X-Hub-Signature-256` (HMAC-SHA256) dan memakai `trxapps_claim_webhook_event` yang idempoten serta mendukung retry aman bila terjadi error sementara.
+   - Webhook Meta memverifikasi signature `X-Hub-Signature-256` (HMAC-SHA256 raw body, HTTP `403` jika tidak valid) dan memakai `trxapps_claim_webhook_event` yang idempoten serta mendukung retry aman bila terjadi error sementara.
+   - Flow Endpoint (`data_exchange`) memverifikasi `X-Hub-Signature-256` (HTTP `432` jika tidak valid), menangani enkripsi hybrid RSA-OAEP SHA-256 + AES-128-GCM IV terbalik (HTTP `421` jika gagal dekripsi), mengembalikan HTTP `427` untuk `flow_token` tidak valid, serta mendukung `ping`, `INIT`, `BACK`, `data_exchange`, dan `SUCCESS`.
    - Pengikatan nomor WhatsApp dan `flow_token` dilakukan secara atomik lewat `trxapps_bind_order_whatsapp_flow`.
    - Konfirmasi / penolakan / kedaluwarsa 6 jam (`trxapps_resolve_order` & `trxapps_auto_reject_expired_orders` dengan `FOR UPDATE SKIP LOCKED`) otomatis **mengembalikan saldo trade-in**, **melepas kuota promo**, mencatat audit log di `trxapps_order_events`, dan membuat notifikasi di `trxapps_notifications`.
 
@@ -50,16 +52,12 @@ supabase/
 │   ├── 20261218000003_schedule_auto_reject_orders.sql
 │   ├── 20261218000004_store_business_domain.sql
 │   ├── 20261218000005_business_logic_rpcs.sql
-│   └── 20261218000006_maintenance_cron.sql
+│   ├── 20261218000006_maintenance_cron.sql
+│   └── 20261218000007_products_catalog.sql
 ├── functions/
-│   ├── _shared/
-│   │   ├── auth.ts
-│   │   ├── catalog.ts
-│   │   ├── cors.ts
-│   │   ├── crypto.ts
-│   │   ├── supabase.ts
-│   │   ├── validation.ts
-│   │   └── whatsapp.ts
+│   ├── trxapps-products/
+│   │   ├── deno.json
+│   │   └── index.ts
 │   ├── trxapps-create-order/
 │   │   ├── deno.json
 │   │   └── index.ts
@@ -135,6 +133,7 @@ supabase functions serve --env-file supabase/.env
 
 Untuk deploy ke production:
 ```bash
+supabase functions deploy trxapps-products --no-verify-jwt
 supabase functions deploy trxapps-create-order --no-verify-jwt
 supabase functions deploy trxapps-auth --no-verify-jwt
 supabase functions deploy trxapps-orders --no-verify-jwt

@@ -1,7 +1,7 @@
 import type { Product, ProductsApiResponse, Variant } from '../types';
 
 export const TRX_PRODUCTS_ENDPOINT =
-  'https://kvqukqlyzhokwmkyntad.supabase.co/functions/v1/trx-products';
+  'https://yygxrqgqkyngibusdhhz.supabase.co/functions/v1/trxapps-products';
 
 function asString(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value : fallback;

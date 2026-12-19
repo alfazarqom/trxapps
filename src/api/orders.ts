@@ -1,8 +1,8 @@
 import { getEffectivePrice } from './products';
 import type { BagItem, PaymentMethodId, ShippingAddress, ShippingMethodId } from '../types';
 
-export const SUPABASE_URL = 'https://kvqukqlyzhokwmkyntad.supabase.co';
-export const SUPABASE_PUBLISHED_KEY = 'sb_publishable_814_KiLbAIS9at8ni-fnlg_SdSlrdfd';
+export const SUPABASE_URL = 'https://yygxrqgqkyngibusdhhz.supabase.co';
+export const SUPABASE_PUBLISHED_KEY = 'sb_publishable_bUL80dyV1rQ9s-LzSsXEuA_uaeGK0AI';
 
 export interface CreateOrderRequest {
   items: BagItem[];
