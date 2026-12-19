@@ -25,16 +25,14 @@ export function AppHeader({ currentPage, onNavigate, bagCount, unreadCount }: Ap
         <button
           type="button"
           onClick={() => onNavigate('home')}
-          className="inline-flex items-center gap-2 min-h-[44px] whitespace-nowrap shrink-0 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary"
+          aria-label="Home"
+          className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] shrink-0 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary"
         >
           <SafeImage
             src={ASSETS.logo}
             alt="Apple TRX logo"
             className="w-6 h-6 object-contain shrink-0"
           />
-          <span className="text-[17px] leading-[22px] font-semibold tracking-[-0.2px] text-light-on-surface">
-            Apple TRX
-          </span>
         </button>
 
         <nav aria-label="Primary desktop navigation" className="hidden md:flex items-center gap-7">
