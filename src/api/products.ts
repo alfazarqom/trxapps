@@ -126,13 +126,13 @@ export async function fetchTrxProducts(signal?: AbortSignal): Promise<Product[]>
   let offset = 0;
 
   while (true) {
-    const url = \`\${TRX_PRODUCTS_ENDPOINT}?limit=\${pageSize}&offset=\${offset}\`;
+    const url = `${TRX_PRODUCTS_ENDPOINT}?limit=${pageSize}&offset=${offset}`;
     const response = await fetch(url, {
       method: 'GET',
       headers: { Accept: 'application/json', apikey: SUPABASE_PUBLISHED_KEY },
       signal,
     });
-    if (!response.ok) throw new Error(\`Failed to load products (\${response.status})\`);
+    if (!response.ok) throw new Error(`Failed to load products (${response.status})`);
 
     const payload = (await response.json()) as Partial<ProductsApiResponse> & { data?: unknown[] };
     if (!payload || typeof payload !== 'object' || !payload.success || !Array.isArray(payload.data)) {

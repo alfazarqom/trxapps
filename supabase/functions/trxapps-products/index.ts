@@ -131,7 +131,7 @@ Deno.serve(async (req: Request) => {
     if (productType && productType.toLowerCase() !== 'all') query = query.ilike('product_type', productType);
     if (search) {
       const escaped = search.replace(/[%_,()]/g, ' ').trim();
-      if (escaped) query = query.or(\`title.ilike.%\${escaped}%,description.ilike.%\${escaped}%\`);
+      if (escaped) query = query.or(`title.ilike.%${escaped}%,description.ilike.%${escaped}%`);
     }
 
     const { data, error } = await query

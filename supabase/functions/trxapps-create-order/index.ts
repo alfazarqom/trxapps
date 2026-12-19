@@ -521,7 +521,7 @@ async function fetchAuthoritativeCatalog(): Promise<Map<string, CatalogProduct>>
         signal: controller.signal,
       });
 
-      if (!response.ok) throw new Error(\`Catalog lookup failed (\${response.status})\`);
+      if (!response.ok) throw new Error(`Catalog lookup failed (${response.status})`);
 
       const payload = (await response.json()) as {
         success?: boolean;
