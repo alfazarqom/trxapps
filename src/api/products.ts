@@ -8,11 +8,8 @@ function asString(value: unknown, fallback = ''): string {
 }
 
 function asNullableString(value: unknown): string | null {
-  if (typeof value === 'string') {
-    const trimmed = value.trim();
-    return trimmed.length > 0 ? value : null;
-  }
-  return null;
+  if (typeof value !== 'string') return null;
+  return value.trim() ? value : null;
 }
 
 function asNumber(value: unknown, fallback = 0): number {
@@ -35,57 +32,92 @@ function asStringArray(value: unknown): string[] {
   return value.filter((item): item is string => typeof item === 'string' && item.trim().length > 0);
 }
 
-/**
- * Safely parse a raw Variant payload into the exact API contract shape
- * without renaming, dropping, or inventing fields.
- */
-function sanitizeVariant(raw: unknown): Variant | null {
+interface FlatCatalogRow {
+  id: string;
+  item_group_id: string;
+  title: string;
+  description: string;
+  rich_text_description: string;
+  brand: string;
+  product_type: string;
+  google_product_category: string;
+  availability: string;
+  condition: string;
+  size: string;
+  color: string;
+  price: string | number;
+  sale_price: string | number;
+  link: string;
+  image_link: string;
+  additional_image_link: unknown;
+  quantity_to_sell_on_facebook: number | string;
+}
+
+function sanitizeFlatRow(raw: unknown): FlatCatalogRow | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
   const id = asString(r.id);
-  if (!id) return null;
-
+  const itemGroupId = asString(r.item_group_id);
+  const title = asString(r.title);
+  if (!id || !itemGroupId || !title) return null;
   return {
     id,
+    item_group_id: itemGroupId,
+    title,
+    description: asString(r.description),
+    rich_text_description: asString(r.rich_text_description),
+    brand: asString(r.brand),
+    product_type: asString(r.product_type),
+    google_product_category: asString(r.google_product_category),
+    availability: asString(r.availability, 'in stock'),
+    condition: asString(r.condition, 'new'),
     size: asString(r.size),
     color: asString(r.color),
-    price: asNumber(r.price, 0),
-    sale_price: asNullableNumber(r.sale_price),
+    price: typeof r.price === 'string' || typeof r.price === 'number' ? r.price : '',
+    sale_price: typeof r.sale_price === 'string' || typeof r.sale_price === 'number' ? r.sale_price : '',
+    link: asString(r.link),
     image_link: asString(r.image_link),
-    additional_image_link: asStringArray(r.additional_image_link),
-    quantity_to_sell_on_facebook: Math.max(0, Math.floor(asNumber(r.quantity_to_sell_on_facebook, 0))),
+    additional_image_link: r.additional_image_link,
+    quantity_to_sell_on_facebook: asNumber(r.quantity_to_sell_on_facebook, 0),
   };
 }
 
-/**
- * Safely parse a raw Product payload into the exact API contract shape
- * without renaming, dropping, or inventing fields.
- */
-function sanitizeProduct(raw: unknown): Product | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const r = raw as Record<string, unknown>;
-  const id = asString(r.id);
-  const title = asString(r.title);
-  if (!id || !title) return null;
-
-  const variantsRaw = Array.isArray(r.variants) ? r.variants : [];
-  const variants = variantsRaw
-    .map(sanitizeVariant)
-    .filter((v): v is Variant => v !== null);
-
+function toVariant(row: FlatCatalogRow): Variant {
   return {
-    id,
-    link: asNullableString(r.link),
-    brand: asString(r.brand),
-    title,
-    variants,
-    condition: asString(r.condition),
-    description: asString(r.description),
-    availability: asString(r.availability),
-    product_type: asString(r.product_type),
-    rich_text_description: asNullableString(r.rich_text_description),
-    google_product_category: asNullableString(r.google_product_category),
+    id: row.id,
+    size: row.size,
+    color: row.color,
+    price: asNumber(row.price, 0),
+    sale_price: asNullableNumber(row.sale_price),
+    image_link: row.image_link,
+    additional_image_link: asStringArray(row.additional_image_link),
+    quantity_to_sell_on_facebook: Math.max(0, Math.floor(asNumber(row.quantity_to_sell_on_facebook, 0))),
   };
+}
+
+function groupFlatRows(rows: FlatCatalogRow[]): Product[] {
+  const groups = new Map<string, Product>();
+  for (const row of rows) {
+    let product = groups.get(row.item_group_id);
+    if (!product) {
+      product = {
+        id: row.item_group_id,
+        link: asNullableString(row.link),
+        brand: row.brand,
+        title: row.title,
+        variants: [],
+        condition: row.condition,
+        description: row.description,
+        availability: row.availability,
+        product_type: row.product_type,
+        rich_text_description: asNullableString(row.rich_text_description),
+        google_product_category: asNullableString(row.google_product_category),
+      };
+      groups.set(row.item_group_id, product);
+    }
+    product.variants.push(toVariant(row));
+  }
+  return Array.from(groups.values());
 }
 
 export async function fetchTrxProducts(signal?: AbortSignal): Promise<Product[]> {
@@ -95,27 +127,23 @@ export async function fetchTrxProducts(signal?: AbortSignal): Promise<Product[]>
     headers: { Accept: 'application/json', apikey: SUPABASE_PUBLISHED_KEY },
     signal,
   });
+  if (!response.ok) throw new Error(`Failed to load products (${response.status})`);
 
-  if (!response.ok) {
-    throw new Error(`Failed to load products (${response.status})`);
-  }
-
-  const payload = (await response.json()) as Partial<ProductsApiResponse>;
+  const payload = (await response.json()) as Partial<ProductsApiResponse> & { data?: unknown[] };
   if (!payload || typeof payload !== 'object' || !payload.success || !Array.isArray(payload.data)) {
     throw new Error('Unexpected API response structure');
   }
 
-  return payload.data
-    .map(sanitizeProduct)
-    .filter((p): p is Product => p !== null && p.variants.length > 0);
+  const rows = payload.data
+    .map(sanitizeFlatRow)
+    .filter((row): row is FlatCatalogRow => row !== null);
+  return groupFlatRows(rows).filter((product) => product.variants.length > 0);
 }
 
 /* ---------- Pure Display Helpers (never mutate API objects) ---------- */
 
 export function getEffectivePrice(variant: Variant): number {
-  return variant.sale_price !== null && variant.sale_price > 0
-    ? variant.sale_price
-    : variant.price;
+  return variant.sale_price !== null && variant.sale_price > 0 ? variant.sale_price : variant.price;
 }
 
 export function hasSalePrice(variant: Variant): boolean {
@@ -161,31 +189,22 @@ export function getSizeOptions(variants: Variant[]): string[] {
   return result;
 }
 
-export function findVariantBySelection(
-  variants: Variant[],
-  color: string,
-  size: string
-): Variant | undefined {
+export function findVariantBySelection(variants: Variant[], color: string, size: string): Variant | undefined {
   const cNorm = color.trim().toLowerCase();
   const sNorm = size.trim().toLowerCase();
-
-  const exact = variants.find(
-    (v) =>
-      (!cNorm || v.color.trim().toLowerCase() === cNorm) &&
-      (!sNorm || v.size.trim().toLowerCase() === sNorm)
+  const exact = variants.find((v) =>
+    (!cNorm || v.color.trim().toLowerCase() === cNorm) &&
+    (!sNorm || v.size.trim().toLowerCase() === sNorm)
   );
   if (exact) return exact;
-
   if (cNorm) {
     const byColor = variants.find((v) => v.color.trim().toLowerCase() === cNorm);
     if (byColor) return byColor;
   }
-
   if (sNorm) {
     const bySize = variants.find((v) => v.size.trim().toLowerCase() === sNorm);
     if (bySize) return bySize;
   }
-
   return variants[0];
 }
 
@@ -204,23 +223,15 @@ export function isProductAvailable(product: Product, variant?: Variant): boolean
 export function formatProductType(productType: string): string {
   const key = productType.trim().toLowerCase();
   switch (key) {
-    case 'iphone':
-      return 'iPhone';
-    case 'mac':
-      return 'Mac';
-    case 'ipad':
-      return 'iPad';
-    case 'applewatch':
-      return 'Watch';
-    case 'music':
-      return 'Audio';
+    case 'iphone': return 'iPhone';
+    case 'mac': return 'Mac';
+    case 'ipad': return 'iPad';
+    case 'applewatch': return 'Watch';
+    case 'music': return 'Audio';
     case 'all':
-    case '':
-      return 'All';
+    case '': return 'All';
     default:
-      return productType
-        .replace(/[_-]+/g, ' ')
-        .replace(/\b\w/g, (ch) => ch.toUpperCase());
+      return productType.replace(/[_-]+/g, ' ').replace(/\\b\\w/g, (ch) => ch.toUpperCase());
   }
 }
 
@@ -234,24 +245,18 @@ export function isSafeHttpUrl(url: string | null): url is string {
   }
 }
 
-/**
- * Render rich_text_description safely as plain paragraphs without raw HTML injection.
- */
 export function parseSafeRichText(value: string | null): string[] {
   if (!value) return [];
   const stripped = value
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|li|h[1-6])>/gi, '\n')
+    .replace(/<br\\s*\\/?>/gi, '\\n')
+    .replace(/<\\/(p|div|li|h[1-6])>/gi, '\\n')
     .replace(/<[^>]+>/g, '')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'");
-  return stripped
-    .split(/\n+/)
-    .map((line) => line.trim())
-    .filter(Boolean);
+  return stripped.split(/\\n+/).map((line) => line.trim()).filter(Boolean);
 }
 
 export function isValidStoredBagItem(raw: unknown): raw is {
@@ -264,5 +269,13 @@ export function isValidStoredBagItem(raw: unknown): raw is {
   const r = raw as Record<string, unknown>;
   if (typeof r.product_id !== 'string' || typeof r.title !== 'string') return false;
   if (typeof r.quantity !== 'number' || r.quantity <= 0) return false;
-  return sanitizeVariant(r.variant) !== null;
+  return toVariant(sanitizeFlatRow({
+    ...((r.variant && typeof r.variant === 'object') ? r.variant as Record<string, unknown> : {}),
+    item_group_id: r.product_id,
+    title: r.title,
+  }) ?? {
+    id: '', item_group_id: '', title: '', description: '', rich_text_description: '', brand: '',
+    product_type: '', google_product_category: '', availability: '', condition: '', size: '', color: '',
+    price: '', sale_price: '', link: '', image_link: '', additional_image_link: [], quantity_to_sell_on_facebook: 0,
+  }).id !== '';
 }
