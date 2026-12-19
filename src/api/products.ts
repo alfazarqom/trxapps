@@ -231,7 +231,7 @@ export function formatProductType(productType: string): string {
     case 'all':
     case '': return 'All';
     default:
-      return productType.replace(/[_-]+/g, ' ').replace(/\\b\\w/g, (ch) => ch.toUpperCase());
+      return productType.replace(/[_-]+/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
   }
 }
 
@@ -248,15 +248,15 @@ export function isSafeHttpUrl(url: string | null): url is string {
 export function parseSafeRichText(value: string | null): string[] {
   if (!value) return [];
   const stripped = value
-    .replace(/<br\\s*\\/?>/gi, '\\n')
-    .replace(/<\\/(p|div|li|h[1-6])>/gi, '\\n')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li|h[1-6])>/gi, '\n')
     .replace(/<[^>]+>/g, '')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'");
-  return stripped.split(/\\n+/).map((line) => line.trim()).filter(Boolean);
+  return stripped.split(/\n+/).map((line) => line.trim()).filter(Boolean);
 }
 
 export function isValidStoredBagItem(raw: unknown): raw is {
