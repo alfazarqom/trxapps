@@ -1,5 +1,6 @@
 // Standalone Supabase Edge Function: trxapps-create-order
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { getPublicCorsHeaders } from '../_shared/public-cors.mjs';
 
 // --- SUPABASE HELPERS ---
 function getServiceSupabaseClient(): SupabaseClient {
@@ -19,24 +20,8 @@ function getServiceSupabaseClient(): SupabaseClient {
 }
 
 // --- CORS HELPERS ---
-const DEFAULT_ALLOWED_ORIGINS = ['http://localhost:3000', 'http://127.0.0.1:3000'];
-
-function getCorsHeaders(req: Request): Record<string, string> {
-  const configured = (Deno.env.get('ALLOWED_ORIGINS') ?? '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const allowlist = configured.length > 0 ? configured : DEFAULT_ALLOWED_ORIGINS;
-  const origin = req.headers.get('origin') ?? '';
-  const matchedOrigin = origin && allowlist.includes(origin) ? origin : allowlist[0];
-
-  return {
-    'Access-Control-Allow-Origin': matchedOrigin,
-    'Access-Control-Allow-Headers':
-      'authorization, x-client-info, apikey, content-type, x-session-token, x-order-token, x-chat-token, idempotency-key',
-    'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
-    Vary: 'Origin',
-  };
+function getCorsHeaders(): Record<string, string> {
+  return getPublicCorsHeaders('POST, OPTIONS');
 }
 
 function jsonResponse(
@@ -513,9 +498,17 @@ async function fetchAuthoritativeCatalog(): Promise<Map<string, CatalogProduct>>
   const timeout = setTimeout(() => controller.abort(), 7000);
 
   try {
+    const publishableKey = Deno.env.get('SUPABASE_ANON_KEY');
+    if (!publishableKey) {
+      throw new Error('Missing SUPABASE_ANON_KEY environment variable');
+    }
+
     const response = await fetch(url, {
       method: 'GET',
-      headers: { Accept: 'application/json' },
+      headers: {
+        Accept: 'application/json',
+        apikey: publishableKey,
+      },
       signal: controller.signal,
     });
 
@@ -807,7 +800,7 @@ function mapRpcError(code: string, extra: Record<string, unknown> = {}): {
 }
 
 Deno.serve(async (req: Request) => {
-  const corsHeaders = getCorsHeaders(req);
+  const corsHeaders = getCorsHeaders();
 
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: corsHeaders });
