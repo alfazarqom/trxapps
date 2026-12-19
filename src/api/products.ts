@@ -1,8 +1,7 @@
 import type { Product, ProductsApiResponse, Variant } from '../types';
-import { SUPABASE_PUBLISHED_KEY } from './supabase';
+import { SUPABASE_PUBLISHED_KEY, SUPABASE_URL } from './supabase';
 
-export const TRX_PRODUCTS_ENDPOINT =
-  'https://yygxrqgqkyngibusdhhz.supabase.co/functions/v1/trxapps-products';
+export const TRX_PRODUCTS_ENDPOINT = `${SUPABASE_URL}/functions/v1/trxapps-products`;
 
 function asString(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value : fallback;
