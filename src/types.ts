@@ -31,6 +31,40 @@ export interface Variant {
   quantity_to_sell_on_facebook: number;
 }
 
+/** Flat wire record returned by Products Catalog API v2.0 (one row per variant). */
+export interface FlatProductCatalogItem {
+  id: string;
+  item_group_id: string;
+  title: string;
+  description: string;
+  rich_text_description: string;
+  brand: string;
+  product_type: string;
+  google_product_category: string;
+  availability: string;
+  condition: string;
+  size: string;
+  color: string;
+  price: string;
+  sale_price: string;
+  sale_price_effective_date: string;
+  link: string;
+  image_link: string;
+  additional_image_link: string[];
+  quantity_to_sell_on_facebook: number;
+  custom_label_0: string;
+  custom_label_1: string;
+  custom_label_2: string;
+  created_at: string;
+  updated_at: string;
+  fb_product_category: string;
+  gtin: string;
+  mpn: string;
+  custom_label_3: string;
+  custom_label_4: string;
+}
+
+/** Internal grouped Product model used by UI and checkout. */
 /** Strict API Contract: Product */
 export interface Product {
   id: string;
