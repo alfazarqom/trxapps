@@ -1,5 +1,6 @@
 // Standalone Supabase Edge Function: trxapps-products
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { getPublicCorsHeaders } from '../_shared/public-cors.mjs';
 
 // --- SUPABASE HELPERS ---
 function getServiceSupabaseClient(): SupabaseClient {
@@ -19,23 +20,8 @@ function getServiceSupabaseClient(): SupabaseClient {
 }
 
 // --- CORS HELPERS ---
-const DEFAULT_ALLOWED_ORIGINS = ['http://localhost:3000', 'http://127.0.0.1:3000'];
-
-function getCorsHeaders(req: Request): Record<string, string> {
-  const configured = (Deno.env.get('ALLOWED_ORIGINS') ?? '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const allowlist = configured.length > 0 ? configured : DEFAULT_ALLOWED_ORIGINS;
-  const origin = req.headers.get('origin') ?? '';
-  const matchedOrigin = origin && allowlist.includes(origin) ? origin : allowlist[0];
-
-  return {
-    'Access-Control-Allow-Origin': matchedOrigin,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-    'Access-Control-Allow-Methods': 'GET, OPTIONS',
-    Vary: 'Origin',
-  };
+function getCorsHeaders(): Record<string, string> {
+  return getPublicCorsHeaders('GET, OPTIONS');
 }
 
 function jsonResponse(
@@ -116,7 +102,7 @@ function mapProductRow(row: ProductRow) {
 
 // --- HANDLER ---
 Deno.serve(async (req: Request) => {
-  const corsHeaders = getCorsHeaders(req);
+  const corsHeaders = getCorsHeaders();
 
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: corsHeaders });
