@@ -31,15 +31,16 @@ $$;
 revoke all on function public.trxapps_cleanup_housekeeping() from public, anon, authenticated;
 grant execute on function public.trxapps_cleanup_housekeeping() to service_role;
 
-do $$
+do $do$
 begin
   perform cron.unschedule('trxapps-daily-housekeeping');
 exception
   when others then
     null;
-end $$;
+end
+$do$;
 
-do $$
+do $do$
 begin
   perform cron.schedule(
     'trxapps-daily-housekeeping',
@@ -49,4 +50,5 @@ begin
 exception
   when others then
     null;
-end $$;
+end
+$do$;
