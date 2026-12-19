@@ -15,6 +15,7 @@ import {
   getEffectivePrice,
   hasSalePrice,
 } from '../../api/products';
+import { fetchTradeInCatalog, type TradeInDeviceOption } from '../../api/tradeIn';
 import { HERO_SLIDES } from '../../data';
 import type { PageId, Product, ProductCategory } from '../../types';
 import { StoreFooter } from '../layout/AppShell';
@@ -29,15 +30,19 @@ interface HomePageProps {
   onNavigate: (page: PageId, hash?: string) => void;
   onSelectCategory: (category: ProductCategory) => void;
   onOpenProduct: (productId: string) => void;
-  onApplyTradeIn: (amount: number) => void;
+  onApplyTradeIn: (
+    amount: number,
+    deviceId: string,
+    condition: 'flawless' | 'good' | 'worn'
+  ) => void;
 }
 
-const TRADE_IN_DEVICES = [
-  { id: 'ip15pm', label: 'iPhone 15 Pro Max', credit: 3450 },
-  { id: 'ip15p', label: 'iPhone 15 Pro', credit: 2950 },
-  { id: 'ip14p', label: 'iPhone 14 Pro', credit: 2150 },
-  { id: 'ip13', label: 'iPhone 13', credit: 1250 },
-  { id: 'mba-m2', label: 'MacBook Air M2', credit: 2600 },
+const DEFAULT_TRADE_IN_DEVICES: TradeInDeviceOption[] = [
+  { id: 'ip15pm', label: 'iPhone 15 Pro Max', category: 'iPhone', credit: 3450 },
+  { id: 'ip15p', label: 'iPhone 15 Pro', category: 'iPhone', credit: 2950 },
+  { id: 'ip14p', label: 'iPhone 14 Pro', category: 'iPhone', credit: 2150 },
+  { id: 'ip13', label: 'iPhone 13', category: 'iPhone', credit: 1250 },
+  { id: 'mba-m2', label: 'MacBook Air M2', category: 'Mac', credit: 2600 },
 ];
 
 function pickUniqueProducts(
@@ -83,8 +88,26 @@ export function HomePage({
 }: HomePageProps) {
   const [slideIndex, setSlideIndex] = useState(0);
   const [tradeInOpen, setTradeInOpen] = useState(false);
-  const [tradeDevice, setTradeDevice] = useState(TRADE_IN_DEVICES[0].id);
+  const [tradeDevices, setTradeDevices] = useState<TradeInDeviceOption[]>(DEFAULT_TRADE_IN_DEVICES);
+  const [tradeDevice, setTradeDevice] = useState(DEFAULT_TRADE_IN_DEVICES[0].id);
   const [tradeCondition, setTradeCondition] = useState<'flawless' | 'good' | 'worn'>('flawless');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchTradeInCatalog(controller.signal)
+      .then((res) => {
+        if (res.devices.length > 0) {
+          setTradeDevices(res.devices);
+          setTradeDevice((prev) =>
+            res.devices.some((d) => d.id === prev) ? prev : res.devices[0].id
+          );
+        }
+      })
+      .catch(() => {
+        // Retain default device estimates if backend catalog is not yet seeded
+      });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const prefersReduced =
@@ -141,7 +164,7 @@ export function HomePage({
   ];
 
   const activeSlide = HERO_SLIDES[slideIndex];
-  const selectedDevice = TRADE_IN_DEVICES.find((d) => d.id === tradeDevice) ?? TRADE_IN_DEVICES[0];
+  const selectedDevice = tradeDevices.find((d) => d.id === tradeDevice) ?? tradeDevices[0];
   const conditionMultiplier = tradeCondition === 'flawless' ? 1 : tradeCondition === 'good' ? 0.85 : 0.65;
   const estimatedCredit = Math.round((selectedDevice.credit * conditionMultiplier) / 10) * 10;
 
@@ -630,7 +653,7 @@ export function HomePage({
                 subtitle="Choose your eligible Apple device for trade-in estimate"
                 value={tradeDevice}
                 onChange={setTradeDevice}
-                options={TRADE_IN_DEVICES.map((d) => ({
+                options={tradeDevices.map((d) => ({
                   value: d.id,
                   label: d.label,
                   meta: `Up to RM ${d.credit.toLocaleString('en-MY')}`,
@@ -663,7 +686,7 @@ export function HomePage({
             <button
               type="button"
               onClick={() => {
-                onApplyTradeIn(estimatedCredit);
+                onApplyTradeIn(estimatedCredit, selectedDevice.id, tradeCondition);
                 setTradeInOpen(false);
                 onNavigate('shop');
               }}

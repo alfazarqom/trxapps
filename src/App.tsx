@@ -8,7 +8,24 @@ import {
   useMatch,
   useNavigate,
 } from 'react-router-dom';
-import { createTrxOrder, formatOrderStatusLabel } from './api/orders';
+import {
+  fetchSessionProfile,
+  logoutSession,
+  saveCustomerAddress,
+} from './api/auth';
+import { fetchChatMessages, sendChatMessage } from './api/chat';
+import { hasActiveSession } from './api/client';
+import {
+  fetchNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from './api/notifications';
+import {
+  createTrxOrder,
+  fetchOrderHistory,
+  fetchOrderStatus,
+  formatOrderStatusLabel,
+} from './api/orders';
 import {
   fetchTrxProducts,
   getDefaultVariant,
@@ -16,6 +33,7 @@ import {
   isProductAvailable,
   isValidStoredBagItem,
 } from './api/products';
+import { calculateTradeInQuote } from './api/tradeIn';
 import { AppHeader, BottomNav, SubHeader } from './components/layout/AppShell';
 import { BagPage } from './components/pages/BagPage';
 import { CHECKOUT_SHIPPING_OPTIONS, CheckoutPage } from './components/pages/CheckoutPage';
@@ -157,7 +175,8 @@ function loadStoredUser(): UserProfile {
   if (stored.email === 'aiman.hakim@icloud.com') {
     return INITIAL_USER;
   }
-  return stored;
+  // Session tokens live strictly in memory, so require an active session for signed-in status
+  return { ...stored, isSignedIn: hasActiveSession() };
 }
 
 function saveStored<T>(key: string, value: T): void {
@@ -171,23 +190,6 @@ function saveStored<T>(key: string, value: T): void {
 function formatNowHHMM(): string {
   const now = new Date();
   return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-}
-
-function getSpecialistReply(input: string): string {
-  const q = input.toLowerCase();
-  if (q.includes('mac') || q.includes('laptop')) {
-    return 'Mac models are ready in stock at Floor 1, The Exchange TRX for 1-hour Express Pickup or next-day delivery.';
-  }
-  if (q.includes('trade')) {
-    return 'Bring your eligible device to Apple The Exchange TRX for an instant assessment and up to RM 3,450 credit toward a new iPhone or Mac.';
-  }
-  if (q.includes('hour') || q.includes('open') || q.includes('pickup')) {
-    return 'Apple The Exchange TRX is open daily from 10:00 AM to 10:00 PM MYT. Orders placed before 18:00 qualify for Same-Day Pickup.';
-  }
-  if (q.includes('airpods') || q.includes('audio')) {
-    return 'AirPods models are available in store with free 1-hour pickup or insured courier delivery.';
-  }
-  return 'Thanks for reaching out! I have noted your request and can reserve any in-stock item at Apple The Exchange TRX for pickup today.';
 }
 
 export default function App() {
@@ -235,6 +237,7 @@ export default function App() {
   const [selectedProductId, setSelectedProductId] = useState<string>('');
   const [selectedVariantId, setSelectedVariantId] = useState<string>('');
   const [lookupPhone, setLookupPhone] = useState<string>('');
+  const [lookupCountryCode, setLookupCountryCode] = useState<string>('+60');
   const [pnlBusy, setPnlBusy] = useState(false);
   const [sheetMode, setSheetMode] = useState<VariantSheetMode | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -265,7 +268,80 @@ export default function App() {
   useEffect(() => saveStored('trx_orders', orders), [orders]);
   useEffect(() => saveStored('trx_chat', chat), [chat]);
   useEffect(() => saveStored('trx_notifications', notifications), [notifications]);
-  useEffect(() => saveStored('trx_user', user), [user]);
+  useEffect(() => saveStored('trx_user', { ...user, isSignedIn: false }), [user]);
+
+  const syncCustomerData = useCallback(async () => {
+    if (!hasActiveSession()) return;
+    try {
+      const [sessionRes, ordersRes, notifRes, chatRes] = await Promise.allSettled([
+        fetchSessionProfile(),
+        fetchOrderHistory(20),
+        fetchNotifications(),
+        fetchChatMessages(),
+      ]);
+
+      if (sessionRes.status === 'fulfilled') {
+        setUser(sessionRes.value.profile);
+        const defaultAddr =
+          sessionRes.value.addresses.find((a) => a.isDefault) ?? sessionRes.value.addresses[0];
+        if (defaultAddr) {
+          setAddress(defaultAddr);
+        }
+      }
+      if (ordersRes.status === 'fulfilled') {
+        setOrders(ordersRes.value);
+        if (ordersRes.value.length > 0) {
+          setActiveOrder((prev) =>
+            prev
+              ? ordersRes.value.find((o) => o.orderNumber === prev.orderNumber) ?? ordersRes.value[0]
+              : ordersRes.value[0]
+          );
+        }
+      }
+      if (notifRes.status === 'fulfilled') {
+        setNotifications(notifRes.value);
+      }
+      if (chatRes.status === 'fulfilled' && chatRes.value.length > 0) {
+        setChat(chatRes.value);
+      }
+    } catch {
+      // Keep current local state if backend sync fails temporarily
+    }
+  }, []);
+
+  // Automatically sync active order status from Supabase when viewing Order Confirmed page
+  useEffect(() => {
+    if (page !== 'order-confirmed' || !activeOrder?.orderNumber) return;
+    let cancelled = false;
+    fetchOrderStatus(activeOrder.orderNumber)
+      .then((fresh) => {
+        if (cancelled || !fresh) return;
+        setActiveOrder((prev) =>
+          prev && prev.orderNumber === fresh.orderNumber
+            ? {
+                ...prev,
+                status: fresh.status,
+                pickupCode: fresh.pickupCode,
+                pickupWindow: fresh.pickupWindow,
+                expiresAt: fresh.expiresAt ?? prev.expiresAt,
+              }
+            : prev
+        );
+        setOrders((prev) =>
+          prev.map((o) =>
+            o.orderNumber === fresh.orderNumber
+              ? { ...o, status: fresh.status, pickupCode: fresh.pickupCode }
+              : o
+          )
+        );
+      })
+      .catch(() => {
+        // Ignore unauthorized or offline status check errors
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [page, activeOrder?.orderNumber]);
 
   useEffect(() => {
     if (routeProductId && routeProductId !== selectedProductId) {
@@ -549,36 +625,65 @@ export default function App() {
   ]);
 
   const handleSendChat = useCallback((text: string) => {
-    const userMsg: ChatMessage = {
-      id: `u-${Date.now()}`,
+    const tempId = `u-${Date.now()}`;
+    const optimisticMsg: ChatMessage = {
+      id: tempId,
       sender: 'customer',
       text,
       timestamp: formatNowHHMM(),
     };
-    setChat((prev) => [...prev, userMsg]);
-    window.setTimeout(() => {
-      const replyMsg: ChatMessage = {
-        id: `s-${Date.now() + 1}`,
-        sender: 'specialist',
-        text: getSpecialistReply(text),
-        timestamp: formatNowHHMM(),
-      };
-      setChat((prev) => [...prev, replyMsg]);
-    }, 650);
+    setChat((prev) => [...prev, optimisticMsg]);
+
+    void sendChatMessage(text)
+      .then(({ customerMessage, specialistReply }) => {
+        setChat((prev) => {
+          const updated = prev.map((m) => (m.id === tempId ? customerMessage : m));
+          return specialistReply ? [...updated, specialistReply] : updated;
+        });
+      })
+      .catch((err: unknown) => {
+        const message =
+          err instanceof Error ? err.message : 'Unable to reach Live Chat specialist right now.';
+        setChat((prev) => [
+          ...prev,
+          {
+            id: `s-err-${Date.now()}`,
+            sender: 'specialist',
+            text: message,
+            timestamp: formatNowHHMM(),
+          },
+        ]);
+      });
   }, []);
 
   const handleOpenNotification = useCallback(
     (n: AppNotification) => {
       setNotifications((prev) => prev.map((item) => (item.id === n.id ? { ...item, read: true } : item)));
+      if (hasActiveSession()) {
+        void markNotificationRead(n.id).catch(() => {});
+      }
       navigate(n.targetPage, n.targetHash);
     },
     [navigate]
   );
 
   const handleApplyTradeIn = useCallback(
-    (amount: number) => {
+    (amount: number, deviceId: string, condition: 'flawless' | 'good' | 'worn') => {
       setUser((prev) => ({ ...prev, tradeInCredit: amount }));
       showToast(`Trade-in estimate RM ${amount.toLocaleString('en-MY')} saved`);
+
+      void calculateTradeInQuote(deviceId, condition)
+        .then((quote) => {
+          setUser((prev) => ({ ...prev, tradeInCredit: quote.estimatedCredit }));
+          if (quote.appliedToAccount) {
+            void fetchNotifications()
+              .then((items) => setNotifications(items))
+              .catch(() => {});
+          }
+        })
+        .catch(() => {
+          // Keep local estimate visible if backend trade-in catalog is unavailable
+        });
     },
     [showToast]
   );
@@ -739,9 +844,12 @@ export default function App() {
               unreadCount > 0 ? (
                 <button
                   type="button"
-                  onClick={() =>
-                    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
-                  }
+                  onClick={() => {
+                    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+                    if (hasActiveSession()) {
+                      void markAllNotificationsRead().catch(() => {});
+                    }
+                  }}
                   className="text-[12px] font-semibold text-light-primary hover:underline whitespace-nowrap px-1"
                 >
                   Mark read
@@ -1030,7 +1138,15 @@ export default function App() {
                     setShippingReturnPage('profile');
                     navigate('shipping-address');
                   }}
-                  onSignOut={() => navigate('pnl-phone')}
+                  onSignOut={() => {
+                    void logoutSession();
+                    setUser(INITIAL_USER);
+                    setNotifications([]);
+                    setOrders([]);
+                    setActiveOrder(null);
+                    setChat([]);
+                    navigate('pnl-phone');
+                  }}
                   onOpenOrder={(ord) => {
                     setActiveOrder(ord);
                     navigate('order-confirmed');
@@ -1080,6 +1196,11 @@ export default function App() {
                   address={address}
                   onSave={(addr) => {
                     setAddress(addr);
+                    if (hasActiveSession()) {
+                      void saveCustomerAddress(addr).catch(() => {
+                        showToast('Saved locally; unable to sync address right now');
+                      });
+                    }
                     showToast('Shipping address updated');
                     const target = shippingReturnPage;
                     setShippingReturnPage('checkout');
@@ -1117,12 +1238,14 @@ export default function App() {
               element={
                 <PhoneLookupPage
                   onBusyChange={setPnlBusy}
-                  onRouteLogin={(phone) => {
+                  onRouteLogin={(phone, countryCode) => {
                     setLookupPhone(phone);
+                    setLookupCountryCode(countryCode);
                     navigate('pnl-login');
                   }}
-                  onRouteRegister={(phone) => {
+                  onRouteRegister={(phone, countryCode) => {
                     setLookupPhone(phone);
+                    setLookupCountryCode(countryCode);
                     navigate('pnl-register');
                   }}
                 />
@@ -1133,10 +1256,12 @@ export default function App() {
               element={
                 <LoginPage
                   phone={lookupPhone}
+                  countryCode={lookupCountryCode}
                   onBusyChange={setPnlBusy}
                   onBack={() => navigate('pnl-phone')}
                   onSuccess={(profile) => {
-                    setUser((prev) => ({ ...prev, ...profile }));
+                    setUser(profile);
+                    void syncCustomerData();
                     showToast('Signed in to Apple TRX');
                     navigate('profile');
                   }}
@@ -1148,10 +1273,12 @@ export default function App() {
               element={
                 <RegisterPage
                   phone={lookupPhone}
+                  countryCode={lookupCountryCode}
                   onBusyChange={setPnlBusy}
                   onBack={() => navigate('pnl-phone')}
                   onSuccess={(profile) => {
-                    setUser((prev) => ({ ...prev, ...profile }));
+                    setUser(profile);
+                    void syncCustomerData();
                     showToast('Account created');
                     navigate('profile');
                   }}

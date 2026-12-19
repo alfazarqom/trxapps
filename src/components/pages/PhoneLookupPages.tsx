@@ -11,10 +11,10 @@ import {
   Smartphone,
   UserPlus,
 } from 'lucide-react';
+import { loginWithPhone, lookupPhone, registerWithPhone } from '../../api/auth';
 import type { UserProfile } from '../../types';
 import { SelectBottomSheet } from '../ui/SelectBottomSheet';
 
-const EXISTING_DIGITS = new Set(['123456789', '0123456789', '1122334455', '123450000']);
 const COUNTRY_CODES = [
   { value: '+60', label: '+60 MY', description: 'Malaysia' },
   { value: '+65', label: '+65 SG', description: 'Singapore' },
@@ -24,8 +24,8 @@ const COUNTRY_CODES = [
 
 /* ---------------------- Phone Number Lookup ---------------------- */
 interface PhoneLookupPageProps {
-  onRouteLogin: (fullPhone: string) => void;
-  onRouteRegister: (fullPhone: string) => void;
+  onRouteLogin: (fullPhone: string, countryCode: string) => void;
+  onRouteRegister: (fullPhone: string, countryCode: string) => void;
   onBusyChange: (busy: boolean) => void;
 }
 
@@ -37,38 +37,49 @@ export function PhoneLookupPage({
   const [countryCode, setCountryCode] = useState('+60');
   const [countrySheetOpen, setCountrySheetOpen] = useState(false);
   const [rawPhone, setRawPhone] = useState('');
+  const [resolvedPhone, setResolvedPhone] = useState('');
   const [status, setStatus] = useState<'idle' | 'error' | 'loading' | 'found' | 'new'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const activeCountry = COUNTRY_CODES.find((c) => c.value === countryCode) ?? COUNTRY_CODES[0];
 
-  const handleSubmit = (e?: React.FormEvent) => {
+  const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
     const digits = rawPhone.replace(/\D/g, '');
-    if (digits.length < 9 || digits.length > 11) {
+    if (digits.length < 9 || digits.length > 12) {
       setStatus('error');
       setErrorMsg(
         digits.length === 0
           ? 'Please enter your phone number to continue.'
-          : 'Phone number must be between 9 and 11 digits.'
+          : 'Phone number must be between 9 and 12 digits.'
       );
       return;
     }
 
-    const fullPhone = `${countryCode} ${rawPhone.trim()}`;
+    const fallbackFullPhone = `${countryCode} ${rawPhone.trim()}`;
     setStatus('loading');
+    setErrorMsg('');
     onBusyChange(true);
-    window.setTimeout(() => {
-      const isExisting = EXISTING_DIGITS.has(digits) || digits.endsWith('6789');
-      if (isExisting) {
+
+    try {
+      const result = await lookupPhone(rawPhone.trim(), countryCode);
+      const displayPhone = result.phoneDisplay || fallbackFullPhone;
+      setResolvedPhone(displayPhone);
+      if (result.exists) {
         setStatus('found');
         onBusyChange(false);
-        window.setTimeout(() => onRouteLogin(fullPhone), 450);
+        window.setTimeout(() => onRouteLogin(displayPhone, countryCode), 350);
       } else {
         setStatus('new');
         onBusyChange(false);
-        window.setTimeout(() => onRouteRegister(fullPhone), 450);
+        window.setTimeout(() => onRouteRegister(displayPhone, countryCode), 350);
       }
-    }, 650);
+    } catch (err: unknown) {
+      setStatus('error');
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Unable to check phone number right now.'
+      );
+      onBusyChange(false);
+    }
   };
 
   return (
@@ -172,9 +183,9 @@ export function PhoneLookupPage({
               <button
                 type="button"
                 onClick={() => {
-                  const fullPhone = `${countryCode} ${rawPhone.trim()}`;
-                  if (status === 'found') onRouteLogin(fullPhone);
-                  else onRouteRegister(fullPhone);
+                  const fullPhone = resolvedPhone || `${countryCode} ${rawPhone.trim()}`;
+                  if (status === 'found') onRouteLogin(fullPhone, countryCode);
+                  else onRouteRegister(fullPhone, countryCode);
                 }}
                 className="text-[12px] font-semibold underline shrink-0"
               >
@@ -198,19 +209,26 @@ export function PhoneLookupPage({
 /* ---------------------- Login ---------------------- */
 interface LoginPageProps {
   phone: string;
+  countryCode?: string;
   onBack: () => void;
-  onSuccess: (profile: Partial<UserProfile>) => void;
+  onSuccess: (profile: UserProfile) => void;
   onBusyChange: (busy: boolean) => void;
 }
 
-export function LoginPage({ phone, onBack, onSuccess, onBusyChange }: LoginPageProps) {
+export function LoginPage({
+  phone,
+  countryCode = '+60',
+  onBack,
+  onSuccess,
+  onBusyChange,
+}: LoginPageProps) {
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [forgotShown, setForgotShown] = useState(false);
   const [status, setStatus] = useState<'idle' | 'error' | 'loading' | 'success'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
 
-  const handleSubmit = (e?: React.FormEvent) => {
+  const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
     setForgotShown(false);
     if (password.length < 6) {
@@ -221,18 +239,23 @@ export function LoginPage({ phone, onBack, onSuccess, onBusyChange }: LoginPageP
       return;
     }
     setStatus('loading');
+    setErrorMsg('');
     onBusyChange(true);
-    window.setTimeout(() => {
+
+    try {
+      const profile = await loginWithPhone(phone, countryCode, password);
       setStatus('success');
       onBusyChange(false);
       window.setTimeout(() => {
-        onSuccess({
-          phone,
-          memberLabel: 'TRX Member',
-          isSignedIn: true,
-        });
-      }, 450);
-    }, 600);
+        onSuccess(profile);
+      }, 250);
+    } catch (err: unknown) {
+      setStatus('error');
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Unable to sign in. Please try again.'
+      );
+      onBusyChange(false);
+    }
   };
 
   return (
@@ -356,12 +379,19 @@ export function LoginPage({ phone, onBack, onSuccess, onBusyChange }: LoginPageP
 /* ---------------------- Register ---------------------- */
 interface RegisterPageProps {
   phone: string;
+  countryCode?: string;
   onBack: () => void;
-  onSuccess: (profile: Partial<UserProfile>) => void;
+  onSuccess: (profile: UserProfile) => void;
   onBusyChange: (busy: boolean) => void;
 }
 
-export function RegisterPage({ phone, onBack, onSuccess, onBusyChange }: RegisterPageProps) {
+export function RegisterPage({
+  phone,
+  countryCode = '+60',
+  onBack,
+  onSuccess,
+  onBusyChange,
+}: RegisterPageProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -371,7 +401,7 @@ export function RegisterPage({ phone, onBack, onSuccess, onBusyChange }: Registe
   const [status, setStatus] = useState<'idle' | 'error' | 'loading' | 'success'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
 
-  const handleSubmit = (e?: React.FormEvent) => {
+  const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!name.trim()) {
       setStatus('error');
@@ -390,20 +420,29 @@ export function RegisterPage({ phone, onBack, onSuccess, onBusyChange }: Registe
     }
 
     setStatus('loading');
+    setErrorMsg('');
     onBusyChange(true);
-    window.setTimeout(() => {
+
+    try {
+      const profile = await registerWithPhone({
+        phone,
+        countryCode,
+        fullName: name.trim(),
+        email: email.trim(),
+        password,
+      });
       setStatus('success');
       onBusyChange(false);
       window.setTimeout(() => {
-        onSuccess({
-          name: name.trim(),
-          phone,
-          email: email.trim() || 'Not provided',
-          memberLabel: 'New Member · Kuala Lumpur',
-          isSignedIn: true,
-        });
-      }, 450);
-    }, 650);
+        onSuccess(profile);
+      }, 250);
+    } catch (err: unknown) {
+      setStatus('error');
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Unable to create account. Please try again.'
+      );
+      onBusyChange(false);
+    }
   };
 
   return (
