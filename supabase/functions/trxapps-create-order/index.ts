@@ -5,13 +5,14 @@ import { getPublicCorsHeaders } from '../_shared/public-cors.mjs';
 // --- SUPABASE HELPERS ---
 function getServiceSupabaseClient(): SupabaseClient {
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
-  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const secretKeys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}') as Record<string, string>;
+  const secretKey = secretKeys.default;
 
-  if (!supabaseUrl || !serviceRoleKey) {
-    throw new Error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY environment variable');
+  if (!supabaseUrl || !secretKey) {
+    throw new Error('Missing SUPABASE_URL or default SUPABASE_SECRET_KEYS entry');
   }
 
-  return createClient(supabaseUrl, serviceRoleKey, {
+  return createClient(supabaseUrl, secretKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,
@@ -498,9 +499,12 @@ async function fetchAuthoritativeCatalog(): Promise<Map<string, CatalogProduct>>
   const timeout = setTimeout(() => controller.abort(), 7000);
 
   try {
-    const publishableKey = Deno.env.get('SUPABASE_ANON_KEY');
+    const publishableKeys = JSON.parse(
+      Deno.env.get('SUPABASE_PUBLISHABLE_KEYS') ?? '{}'
+    ) as Record<string, string>;
+    const publishableKey = publishableKeys.default;
     if (!publishableKey) {
-      throw new Error('Missing SUPABASE_ANON_KEY environment variable');
+      throw new Error('Missing default SUPABASE_PUBLISHABLE_KEYS entry');
     }
 
     const response = await fetch(url, {
